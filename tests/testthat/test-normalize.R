@@ -29,7 +29,7 @@ test_that("ASCII round-trips exactly, in both directions", {
 })
 
 test_that("halfwidth katakana is widened, and composed by default", {
-  # U+FF76 U+FF9E -- two code points -- becomes U+30AC, one
+  # U+FF76 U+FF9E, two code points, becomes U+30AC, one
   expect_equal(to_halfwidth(HW_KA_VOICED), FW_GA)
   expect_equal(nchar(to_halfwidth(HW_KA_VOICED)), 1L)
   expect_equal(utf8ToInt(to_halfwidth(HW_KA_VOICED)), 0x30ACL)
@@ -225,7 +225,7 @@ test_that("the composition fast path changes nothing it skips", {
                 "\uff71\uff72\uff73", EXT_B)
   expect_equal(to_halfwidth(no_marks, compose = FALSE),
                to_halfwidth(no_marks, compose = TRUE))
-  # to_fullwidth() has no compose argument -- it always composes -- so the
+  # to_fullwidth() has no compose argument (it always composes), so the
   # guard is pinned against a literal instead: width changed, nothing else
   expect_equal(
     to_fullwidth("abc XYZ 123"),
@@ -330,7 +330,7 @@ test_that("variation selectors survive every form but nfkc_casefold", {
 test_that("selectors are dropped before the form, so the output is in it", {
   # A selector has combining class zero and blocks composition across itself.
   # Normalising first and stripping afterwards would leave A + combining
-  # grave -- not NFC, although it was just normalised.
+  # grave, not NFC, although it was just normalised.
   blocked <- "A\ufe00\u0300"
   expect_equal(cjk_normalize(blocked, "nfc"), blocked)
   expect_equal(cjk_normalize(blocked, "nfc", drop_variation_selectors = TRUE),
@@ -361,7 +361,7 @@ test_that("the dropped set is Unicode's Variation_Selector property", {
   # The set is taken from ICU rather than written out, because how many
   # there are is a property of the Unicode version: U+180F arrived in
   # Unicode 14.0, so an ICU built against 10.0 knows 259 where a current
-  # one knows 260. Hard-coding the total made this fail on ICU 60.3 --
+  # one knows 260. Hard-coding the total made this fail on ICU 60.3,
   # which is the practice the package avoids everywhere else, asserting
   # what must hold on any ICU instead of what this one happens to say.
   candidates <- c(0x180B:0x180F, 0xFE00:0xFE0F, 0xE0100:0xE01EF)

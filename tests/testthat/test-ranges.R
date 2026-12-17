@@ -47,7 +47,7 @@ test_that("every required Unicode block is present with the right bounds", {
 test_that("every unified ideograph extension is covered, A through J", {
   # The table was written when Extension F was the last one. G, H, I and J
   # are ordinary ideographs, so leaving them out made has_cjk() answer FALSE
-  # for a real Chinese character -- and Extension I sits at U+2EBF0, *below*
+  # for a real Chinese character, and Extension I sits at U+2EBF0, *below*
   # G and H, so the rows are in code point order rather than alphabetical.
   tab <- cjk_blocks()
   ext <- grep("^CJK Unified Ideographs Extension ", tab$block, value = TRUE)
@@ -98,11 +98,11 @@ test_that("code points outside every block give NA", {
   # radicals. Both are Script=Han in Unicode and both are out of scope here:
   # they are presentation forms for radicals and strokes rather than text, and
   # counting them would inflate cjk_ratio() on a column with no CJK writing in
-  # it. Do not "fix" these by widening the table -- see ?cjk_blocks.
+  # it. Do not "fix" these by widening the table; see ?cjk_blocks.
   expect_true(is.na(.cjk_block_index(0x31E0)))
   expect_true(is.na(.cjk_block_index(0x2F00)))
   # both ends of CJK Radicals Supplement, the block ?cjk_blocks names as
-  # U+2E80-U+2EFF -- block bounds, matching the convention that page states
+  # U+2E80-U+2EFF: block bounds, matching the convention that page states
   expect_true(is.na(.cjk_block_index(0x2E80)))
   expect_true(is.na(.cjk_block_index(0x2EFF)))
   expect_true(is.na(.cjk_block_index(0x2FDF)))  # last of Kangxi Radicals
@@ -135,7 +135,7 @@ test_that("the two documented edges of the table are where the docs say", {
 })
 
 test_that("every phonetic script is covered including its extension block", {
-  # Bopomofo Extended holds 32 of the 75 assigned bopomofo letters -- the
+  # Bopomofo Extended holds 32 of the 75 assigned bopomofo letters, the
   # Minnan and Hakka ones. Omitting it made has_cjk() answer FALSE, and
   # cjk_script() NA, for an ordinary letter of a script the package claims to
   # cover: the same bug the ideograph extensions had.
@@ -237,7 +237,7 @@ test_that("the cached block table is stable across calls", {
   expect_identical(ls(.cjk_cache), "ranges")
   expect_identical(.cjk_ranges(), first)
   # cjk_blocks() is the exported view of the same table. Comparing it to
-  # itself was the assertion the comment above warns against -- it holds
+  # itself was the assertion the comment above warns against: it holds
   # for any deterministic function and says nothing about the cache. What
   # matters is the other half of "invisible": a caller who edits the tibble
   # they were handed must not reach the table everything else reads.
@@ -263,7 +263,7 @@ test_that("the encoding handler rewrites stringi's message and nothing else", {
   # Version-independent: drive .cjk_stri() directly rather than relying on any
   # particular stringi deciding to raise. Older stringi (1.5.3) only *warns*
   # on invalid UTF-8 in stri_enc_toutf32(), so a sweep over the exported verbs
-  # is not a portable assertion -- see the next test.
+  # is not a portable assertion; see the next test.
   expect_error(
     .cjk_stri(stop("invalid UTF-8 byte sequence detected; try calling ...")),
     "must be valid UTF-8"
@@ -461,7 +461,7 @@ test_that("the BOM detector must not be built out of stringi", {
   expect_false(startsWith("\u4e2d\uFEFF", "\uFEFF"))
 
   # stringi's side is recorded, not asserted. Requiring the warning would make
-  # this file fail the day stringi stops stripping BOMs from patterns -- a fix
+  # this file fail the day stringi stops stripping BOMs from patterns, a fix
   # on their side, not a defect here, since the detector is base startsWith().
   # So the check tolerates either answer and the invariant below carries the
   # weight.
@@ -481,7 +481,7 @@ test_that("the NA guards are belt-and-braces, and stringi still agrees", {
   # .cjk_rewidth(), and the is.na() inside .cjk_block_index()'s subscripted
   # assignment. Mutation-testing showed all three can be deleted without a
   # single test failing, because base R and the current stringi already do the
-  # work -- which is exactly why the fact needs pinning rather than assuming.
+  # work, which is exactly why the fact needs pinning rather than assuming.
   # DESCRIPTION imports stringi with no version bound, so if any of these
   # change, this test is the thing that notices.
   expect_true(is.na(stringi::stri_width(NA_character_)))
@@ -501,8 +501,8 @@ test_that("the NA guards are belt-and-braces, and stringi still agrees", {
 
 test_that("the fixtures are what helper-fixtures.R says they are", {
   # Every fixture carries a prose claim, and roughly twelve hundred assertions
-  # reason from those claims -- "JA_MIXED is 2 kanji + 4 kana, so kana wins" is
-  # how a reader checks that a test tests what it says. Nothing verified the
+  # reason from those claims ("JA_MIXED is 2 kanji + 4 kana, so kana wins" is
+  # how a reader checks that a test tests what it says). Nothing verified the
   # claims themselves, so a mis-edited fixture would surface as a puzzling
   # failure somewhere else, or as a test quietly proving something different.
   #
@@ -635,7 +635,7 @@ test_that("an enumerated argument is rejected by name, not as 'arg'", {
 
 test_that("a list argument is an error, not the R code that builds it", {
   # as.character() deparses a list rather than coercing it, so every verb
-  # measured `c("a", "b")` -- eleven characters of R source -- as if a caller
+  # measured `c("a", "b")`, eleven characters of R source, as if a caller
   # had passed that string. cjk_width(list(c("a", "b"))) answered 11. The
   # list a caller has in hand is normally another verb's output, which is
   # what made this reachable rather than theoretical.
@@ -644,10 +644,14 @@ test_that("a list argument is an error, not the R code that builds it", {
               cjk_jamo, cjk_compose_jamo, cjk_romanize, cjk_simplify,
               cjk_traditionalize, to_hiragana, to_katakana, to_fullwidth,
               to_halfwidth, cjk_normalize, cjk_strip_punct, cjk_sentences,
-              cjk_sort, cjk_order)
+              cjk_sort, cjk_order, cjk_han_info, cjk_han_script, to_shinjitai,
+              to_kyujitai, to_hangul, cjk_choseong, cjk_zhuyin, cjk_squish,
+              cjk_autospace, cjk_extract, cjk_strip_ruby, cjk_expand_iteration,
+              cjk_vertical, cjk_parse_numerals)
   for (f in one) {
     expect_error(f(L), "must be an atomic vector")
   }
+  expect_error(cjk_josa(L, "\uc744"), "must be an atomic vector")
   expect_error(cjk_ngrams(L, 1L), "must be an atomic vector")
   for (f in list(cjk_pad, cjk_truncate, cjk_wrap)) {
     expect_error(f(L, 4L), "must be an atomic vector")
@@ -703,7 +707,7 @@ test_that("every error the package constructs carries no call", {
   # reads as this package's own sentence rather than as an R traceback naming
   # a function the caller may not know they were in. Nothing enforced that: a
   # mutation flipping call. = FALSE to TRUE survived the whole suite, because
-  # the message text -- which is all expect_error() looks at -- is unchanged.
+  # the message text, which is all expect_error() looks at, is unchanged.
   # conditionCall() is what tells them apart. The three remaining stop()
   # calls re-raise a foreign condition and must NOT strip its call; that is
   # the last test in this file.
@@ -741,6 +745,18 @@ test_that("every error the package constructs carries no call", {
   nocall(register_cjk_segmenter("", function(x, ...) as.list(x)))
   nocall(register_cjk_segmenter("ok", "not a function"))
   nocall(cjk_summary(matrix(zh), t))
+  nocall(cjk_romanize(zh, japanese = "x"))
+  nocall(cjk_numerals(Inf))
+  nocall(cjk_numerals("x"))
+  nocall(cjk_numerals(2^53))
+  nocall(cjk_numerals(1, "ja", "native"))
+  nocall(cjk_han_info(zh))
+  nocall(cjk_josa(zh, "x"))
+  nocall(to_hangul(zh, initial_law = NA))
+  nocall(cjk_squish(zh, breaks_only = NA))
+  nocall(cjk_extract(zh, "latin"))
+  nocall(cjk_strip_ruby(zh, notes = NA))
+  nocall(cjk_vertical(zh, combine = -1))
   nocall(.cjk_stri(stop("invalid UTF-8 byte sequence detected")))
 })
 
@@ -749,7 +765,7 @@ test_that("no stop() in the package can be reached without call. = FALSE", {
   # paths by hand covers only the paths I thought of: a mutation sweep found
   # call. = FALSE silently flippable at four sites, and the hand-written list
   # still does not reach every one of the 36. Walking the namespace's own
-  # syntax trees needs no such list -- it sees every stop() there is, in
+  # syntax trees needs no such list: it sees every stop() there is, in
   # nested handlers included, and it reads the installed package rather than
   # R/*.R so it works where CRAN runs tests from and no sources are shipped.
   ns <- asNamespace("tidycjk")
@@ -762,8 +778,8 @@ test_that("no stop() in the package can be reached without call. = FALSE", {
       stops[[length(stops) + 1L]] <<- list(where = where, call = e)
     }
     # Recurse by passing e[[i]] as an argument rather than looping over
-    # as.list(e). A call can hold the empty symbol -- the second slot of
-    # x[, 1] -- and binding that to a loop variable makes the next use of it
+    # as.list(e). A call can hold the empty symbol (the second slot of
+    # x[, 1]), and binding that to a loop variable makes the next use of it
     # an "argument is missing" error, even from identical(); handing it to a
     # function instead lets it arrive harmlessly as a name.
     recurse <- function(part) {
@@ -810,7 +826,7 @@ test_that("no stop() in the package can be reached without call. = FALSE", {
 test_that("a foreign error is re-raised with its call and message intact", {
   # The counterpart to the convention above. .cjk_stri() and .cjk_pull()
   # relabel exactly one failure each and re-throw everything else with
-  # stop(e) -- so for those the call must survive, not be stripped. Testing
+  # stop(e), so for those the call must survive, not be stripped. Testing
   # only the no-call side would let a handler that swallowed every error into
   # its own message pass, which is the mistake both comments warn against.
   e0 <- simpleError("totally unrelated failure", call = quote(f(1)))
@@ -822,4 +838,37 @@ test_that("a foreign error is re-raised with its call and message intact", {
     expect_identical(conditionMessage(e), "totally unrelated failure")
     expect_identical(conditionCall(e), quote(f(1)))
   }
+})
+
+test_that("no call in the package names its arguments outside ASCII", {
+  # R translates the names written in a call such as c("\uc5f4" = 10) to the
+  # session's native encoding when the code is parsed, so in a C locale a
+  # Hangul name became "<U+C5F4>" and the native Korean numeral table
+  # silently matched nothing. Values may be any text; names must be ASCII.
+  # Walks the installed namespace, like the stop() check above, and catches
+  # both the untranslated form and the mangled one.
+  ns <- asNamespace("tidycjk")
+  bad <- character(0)
+  walk <- function(e, where) {
+    if (is.function(e)) e <- body(e)
+    if (!is.call(e) && !is.pairlist(e)) return(invisible(NULL))
+    nms <- names(e)
+    if (!is.null(nms) && any(grepl("[^ -~]|<U\\+", nms[nzchar(nms)]))) {
+      bad <<- c(bad, where)
+    }
+    for (i in seq_along(e)) {
+      part <- e[[i]]
+      if (!missing(part)) walk(part, where)
+    }
+    invisible(NULL)
+  }
+  for (nm in ls(ns, all.names = TRUE)) {
+    obj <- get(nm, envir = ns)
+    if (is.function(obj)) walk(obj, nm)
+    if (is.list(obj) && !is.data.frame(obj) && !is.null(names(obj)) &&
+        any(grepl("[^ -~]|<U\\+", names(obj)))) {
+      bad <- c(bad, nm)
+    }
+  }
+  expect_identical(unique(bad), character(0))
 })

@@ -22,7 +22,7 @@
              "build behind stringi decides which are available; ",
              "stringi::stri_trans_list() shows them.", call. = FALSE)
       }
-      # Not reachable from any input we can construct -- unlike
+      # Not reachable from any input we can construct: unlike
       # stri_width(), stri_trans_general() substitutes replacement
       # characters for invalid UTF-8 rather than erroring. Kept so that a
       # future stringi that does raise here is not silently relabelled.
@@ -37,106 +37,14 @@
   x <- .cjk_as_text(x)
   # stri_trans_general() already returns character(0) for zero-length input,
   # so this exit changes nothing on the current stringi. Kept for the reason
-  # the NULL-to-NA restoration in .cjk_rewidth() is kept -- the stringi
-  # version is unpinned and the contract is ours -- and the assumption is
+  # the NULL-to-NA restoration in .cjk_rewidth() is kept (the stringi
+  # version is unpinned and the contract is ours), and the assumption is
   # pinned by a test, so a change there surfaces as a failure rather than as
   # a verb quietly returning the wrong shape.
   if (length(x) == 0L) {
     return(character(0))
   }
   .cjk_trans(x, id)
-}
-
-
-#' Romanise CJK text
-#'
-#' Transliterates Han, kana and Hangul into the Latin alphabet: pinyin for
-#' Chinese, romaji for Japanese kana, Revised-Romanisation-style output for
-#' Korean.
-#'
-#' @details
-#' The mapping is ICU's `Any-Latin`, which handles all three scripts in one
-#' pass, so mixed text does not need splitting first. Text that is already
-#' Latin is left alone.
-#'
-#' # What this is not
-#'
-#' Romanisation is not a function of the code point alone, and ICU treats it
-#' as though it were. Four consequences worth knowing before you trust the
-#' output:
-#'
-#' * **Han is always read as Chinese.** ICU routes every Han character
-#'   through pinyin, whatever language surrounds it, so Japanese kanji come
-#'   back with Chinese readings: U+65E5 U+672C U+8A9E ("Japanese language")
-#'   romanises to `ri ben yu`, not `nihongo`. This is not a near miss to be
-#'   cleaned up afterwards -- it is the wrong language. Do not use
-#'   `cjk_romanize()` on Japanese kanji.
-#' * **A character with two readings gets one.** ICU reads each Han
-#'   character on its own, so a polyphonic character gets its most common
-#'   reading whatever word it is in: U+94F6 U+884C ("bank") romanises to
-#'   `yin xing` rather than `yin hang`, and U+97F3 U+4E50 ("music") to
-#'   `yin le` rather than `yin yue` (tone marks omitted here). Treat the
-#'   output as a sort or search key, not as pinyin to show a reader.
-#' * **No word spacing.** ICU inserts a space between Han syllables but not
-#'   between scripts, so Han followed immediately by kana romanises to a run
-#'   with no boundary where the script changes. Segment first with
-#'   [cjk_segment()] if you need words.
-#' * **Kana particles are spelled, not pronounced.** The Japanese topic
-#'   particle U+306F romanises to `ha`, which is how it is written and not
-#'   how it is said.
-#'
-#' # It is slow, by a wide margin
-#'
-#' ICU's transliterator is the most expensive thing this package calls. On a
-#' column of 5,000 twenty-character Chinese documents, romanising ran at a
-#' median of about 45,000 characters a second (95% CI 43,500 to 45,600) and
-#' took about 27 times as long as `cjk_segment(engine = "icu")` on the same
-#' column (95% CI 24 to 29; the closest of the pairs was 17 times). The cost
-#' is ICU's: a bare `stringi::stri_trans_general(x, "Any-Latin")` takes the
-#' same time (ratio 1.01, 95% CI 0.99 to 1.02), and there is no faster route
-#' to the same answer.
-#'
-#' It also gets slower per character as one string gets longer, so the same
-#' 100,000 characters took 1.4 times as long pasted into a single string as
-#' kept as a column (95% CI 1.35 to 1.43). Keep a corpus as one row per
-#' document, and romanise once into a column you keep rather than inside a
-#' loop.
-#'
-#' Those figures are medians of 30 paired, interleaved runs on one machine
-#' (an AMD EPYC 7702, ICU 74.1) and will move with the CPU, the load and the
-#' ICU build; the ratios are the durable part. Nothing in the test suite
-#' asserts them, because a timing assertion on a CRAN build machine fails
-#' for reasons that have nothing to do with this package.
-#'
-#' For Japanese specifically, a morphological analyser that knows the
-#' reading is the right tool: [gibasa](https://CRAN.R-project.org/package=gibasa),
-#' which binds MeCab. This function is for Chinese, for kana, and for getting
-#' a sortable ASCII key out of a CJK column.
-#'
-#' @inheritParams has_cjk
-#' @param ascii If `TRUE`, strip diacritics so the result is plain ASCII:
-#'   pinyin tone marks are removed, so that `wo` with a caron becomes plain
-#'   `wo`. Defaults to `FALSE`, which keeps them.
-#'
-#' @return A character vector the same length as `x`. `NA` gives `NA`.
-#' @seealso [cjk_simplify()] for Han script conversion, [cjk_segment()] for
-#'   word boundaries.
-#' @examples
-#' # U+4E2D U+6587, "Chinese writing"
-#' cjk_romanize("\u4e2d\u6587")            # pinyin, with tone marks
-#' cjk_romanize("\u4e2d\u6587", ascii = TRUE)
-#'
-#' # Han is read as Chinese even in Japanese text -- see Details
-#' cjk_romanize("\u65e5\u672c\u8a9e")
-#'
-#' # kana and Hangul go through the same call
-#' cjk_romanize(c("\u3053\u3093\u306b\u3061\u306f", "\uc548\ub155"))
-#' @export
-cjk_romanize <- function(x, ascii = FALSE) {
-  if (!is.logical(ascii) || length(ascii) != 1L || is.na(ascii)) {
-    stop("`ascii` must be TRUE or FALSE.", call. = FALSE)
-  }
-  .cjk_trans_verb(x, if (ascii) "Any-Latin; Latin-ASCII" else "Any-Latin")
 }
 
 
@@ -149,8 +57,8 @@ cjk_romanize <- function(x, ascii = FALSE) {
 #' @details
 #' This is ICU's `Simplified-Traditional` pair, and it is context-aware
 #' rather than a per-character table. Simplified to traditional is genuinely
-#' one-to-many -- U+53D1 is U+767C ("to send") or U+9AEE ("hair") depending
-#' on the word, and U+5E72 is U+4E7E, U+5E79 or U+5E72 -- and ICU picks
+#' one-to-many (U+53D1 is U+767C, "to send", or U+9AEE, "hair", depending
+#' on the word, and U+5E72 is U+4E7E, U+5E79 or U+5E72), and ICU picks
 #' correctly from the surrounding characters. Twenty such words were
 #' checked, including the ones where the same character splits both ways
 #' ("after" against "empress", "inside" against "kilometre"), and every one
@@ -159,13 +67,13 @@ cjk_romanize <- function(x, ascii = FALSE) {
 #' What it does not do is substitute regional vocabulary. The two standards
 #' differ in the words they use as well as in glyph shape, and that is
 #' lexical rather than orthographic. The simplified word for "software",
-#' U+8F6F U+4EF6, converts to U+8EDF U+4EF6 -- the correct characters, and
+#' U+8F6F U+4EF6, converts to U+8EDF U+4EF6: the correct characters, and
 #' the wrong word in Taiwan, where the term is U+8EDF U+9AD4. "Mouse" becomes
 #' U+9F20 U+6A19 rather than U+6ED1 U+9F20.
 #'
 #' So use these for script conversion, which is what they are good at, and
 #' reach for [OpenCC](https://github.com/BYVoid/OpenCC) when you need
-#' Taiwanese or Hong Kong idiom -- its regional configurations are what carry
+#' Taiwanese or Hong Kong idiom; its regional configurations are what carry
 #' that.
 #'
 #' @inheritParams has_cjk
@@ -201,7 +109,7 @@ cjk_traditionalize <- function(x) {
 #'
 #' @details
 #' The two kana syllabaries encode the same sounds, so this conversion is
-#' unambiguous -- unlike [cjk_romanize()] or [cjk_simplify()], there is no
+#' unambiguous: unlike [cjk_romanize()] or [cjk_simplify()], there is no
 #' context that could change the answer. It is the normalisation you want
 #' before comparing or grouping Japanese text, where the same word may be
 #' written either way for emphasis.

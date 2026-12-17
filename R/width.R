@@ -35,7 +35,7 @@
     stop("`width` must be numeric.", call. = FALSE)
   }
   # Inf and anything beyond the integer range are numeric, so they clear the
-  # check above and then coerce to NA -- with a bare "NAs introduced by
+  # check above and then coerce to NA, with a bare "NAs introduced by
   # coercion" warning that names no argument. That is the same silent
   # missing-output failure the check above exists to prevent, so reject them
   # here. `cjk_pad(x, Inf)` is a plausible way to write "do not truncate" and
@@ -104,12 +104,12 @@
 #'
 #' @param x A character vector. Anything else is coerced with
 #'   [as.character()]. That coercion is R's, not this package's, so a
-#'   numeric vector is measured as R chooses to write it -- which moves
+#'   numeric vector is measured as R chooses to write it, which moves
 #'   with `options(scipen)` and `options(OutDec)`, and can therefore
 #'   differ between sessions. Convert deliberately if you mean to
-#'   measure numbers; these verbs are for text. A list is *not* coerced --
+#'   measure numbers; these verbs are for text. A list is *not* coerced:
 #'   [as.character()] deparses one rather than coercing it, so the text
-#'   measured would be the R code that builds the list -- so a list, a data
+#'   measured would be the R code that builds the list. So a list, a data
 #'   frame or a function is an error naming what to do instead.
 #'
 #' @return An integer vector the same length as `x`. `NA` input gives `NA`; the
@@ -158,7 +158,7 @@ cjk_width <- function(x) {
 #' @param pad A single character to pad with. Must be one column wide.
 #'
 #' @return A character vector the same length as the recycled inputs. Strings
-#'   already at least `width` columns wide are returned unchanged --
+#'   already at least `width` columns wide are returned unchanged:
 #'   `cjk_pad()` never truncates. `NA` input, and an `NA` width, give `NA`.
 #' @seealso [cjk_truncate()] for the other direction; [stringi::stri_pad()],
 #'   which this wraps.
@@ -193,7 +193,7 @@ cjk_pad <- function(x, width, side = "right", pad = " ") {
     stop("`pad` must be one column wide.", call. = FALSE)
   }
   # Before the zero-length exit, so that a bad `width` is an error whatever the
-  # length of `x` -- as `pad` already is. Otherwise cjk_pad(character(0), Inf)
+  # length of `x`, as `pad` already is. Otherwise cjk_pad(character(0), Inf)
   # returned quietly while cjk_pad("a", Inf) refused.
   width <- .cjk_as_width(width)
   if (length(x) == 0L) {
@@ -206,7 +206,7 @@ cjk_pad <- function(x, width, side = "right", pad = " ") {
   x <- rep_len(x, n)
   out <- .cjk_stri(stringi::stri_pad(x, width = rep_len(width, n),
                                      side = side, pad = pad))
-  # stri_pad() strips one leading U+FEFF, reading it as a byte-order mark --
+  # stri_pad() strips one leading U+FEFF, reading it as a byte-order mark:
   # the same asymmetry .cjk_codepoints() works around, and unconditional here:
   # it happened even when the string was already wide enough and no padding was
   # added at all, so a documented no-op came back edited. The mark is zero
@@ -280,8 +280,8 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
   ell_w <- as.integer(stringi::stri_width(ellipsis))
   full_w <- cjk_width(x)
   # Split to code points once for the whole vector, as the width above already
-  # is. .cjk_codepoints() is vectorised but carries a fixed per-call cost -- an
-  # encoding-error handler and a byte-order-mark scan -- and calling it from
+  # is. .cjk_codepoints() is vectorised but carries a fixed per-call cost (an
+  # encoding-error handler and a byte-order-mark scan), and calling it from
   # inside the loop paid that cost once per element instead of once per
   # vector, a large share of cjk_truncate()'s time on a long column, for no
   # answer that differs.
@@ -301,8 +301,8 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
       return(NA_character_)
     }
     # The fit test comes first, ahead of the non-positive-width shortcut. A
-    # string of nothing but zero-width characters -- a combining mark, a format
-    # character, a lone byte-order mark -- occupies no columns and therefore
+    # string of nothing but zero-width characters (a combining mark, a format
+    # character, a lone byte-order mark) occupies no columns and therefore
     # fits in nought of them, and "strings that already fit are returned
     # unchanged" has to hold there too. The other order answered "" for
     # cjk_truncate("\uFEFF", 0), deleting a character while promising not to.
@@ -363,12 +363,12 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
 #' The break positions come from ICU's implementation of Unicode Annex #14,
 #' the line breaking algorithm, which is what makes this more than
 #' `strwrap()` with a different counter. CJK text is mostly breakable
-#' *between* characters -- there are no spaces to break at -- but not
+#' *between* characters, there being no spaces to break at, but not
 #' everywhere: a closing bracket may not begin a line, an opening bracket may
 #' not end one, and the ideographic full stop U+3002 may not start one
 #' either. Splitting every `width` columns would put breaks in all three
 #' places. Latin runs inside the same string still break on spaces. A fourth
-#' rule, about small kana, holds only in some locales -- see below.
+#' rule, about small kana, holds only in some locales; see below.
 #'
 #' Lines are returned joined by `\n`, so the result is the same length as `x`
 #' and can go straight to `cat()`. `strsplit(out, "\n", fixed = TRUE)` gives
@@ -383,7 +383,7 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
 #'
 #' # The break style depends on the locale
 #'
-#' Annex #14 defines three line-breaking styles -- strict, normal and loose --
+#' Annex #14 defines three line-breaking styles (strict, normal and loose),
 #' and which one applies is tailored per locale. The difference that shows up
 #' in CJK text is small kana: under `"en"` a small kana may not begin a line,
 #' and under `"ja"`, which uses the looser style, it may. So the same call
@@ -412,7 +412,7 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
 #' at the start of a segment, where stringi reads it as a byte-order mark
 #' again and removes it. Unicode deprecated U+FEFF for any use other than
 #' marking the start of a stream, so this only bites text that is already
-#' using it against the standard's advice -- but it is a content change, and
+#' using it against the standard's advice, but it is a content change, and
 #' this page would rather say so than have you find it.
 #'
 #' Three behaviours differ from [cjk_pad()] and [cjk_truncate()], because
@@ -448,7 +448,7 @@ cjk_truncate <- function(x, width, ellipsis = "...") {
 #' @param indent Columns to indent the first line of each string by.
 #' @param exdent Columns to indent every line after the first by.
 #' @param locale ICU locale selecting the line-breaking style, e.g. `"ja"` or
-#'   `"ja@lb=strict"`. `NULL`, the default, uses the session default -- which
+#'   `"ja@lb=strict"`. `NULL`, the default, uses the session default, which
 #'   means the result depends on where it is run; see Details.
 #'
 #' @return A character vector the same length as the recycled inputs, each
@@ -477,7 +477,7 @@ cjk_wrap <- function(x, width, indent = 0L, exdent = 0L,
                      locale = NULL) {
   x <- .cjk_as_text(x)
   # Validate ahead of the zero-length exit, so a bad argument is an error
-  # whatever the length of `x` -- the same ordering as cjk_pad(). The locale
+  # whatever the length of `x`, the same ordering as cjk_pad(). The locale
   # too: checked inside the call to stringi, it was never checked at all for
   # input that is empty or entirely NA.
   width <- .cjk_as_width(width)

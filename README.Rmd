@@ -9,19 +9,16 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(tidycjk)
 ```
 
-```{=html}
-<p align="center"><img src="man/figures/logo.png" height="140" alt="tidycjk hex logo" /></p>
-<h1 align="center">tidycjk</h1>
-<p align="center"><b>Chinese, Japanese and Korean text in R: measured in columns, split into words, and kept in tibbles.</b></p>
+# tidycjk <img src="man/figures/logo.png" align="right" height="139" alt="tidycjk hex logo" />
+
 <!-- badges: start -->
-<p align="center">
-<a href="https://CRAN.R-project.org/package=tidycjk"><img src="https://www.r-pkg.org/badges/version/tidycjk" alt="CRAN status" /></a>
-<a href="https://CRAN.R-project.org/package=tidycjk"><img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2F1990-01-01%3A2030-01-01%2Ftidycjk&amp;query=%24%5B0%5D.downloads&amp;label=downloads&amp;color=blue" alt="CRAN downloads" /></a>
-<a href="https://github.com/PursuitOfDataScience/tidycjk/actions/workflows/R-CMD-check.yaml"><img src="https://github.com/PursuitOfDataScience/tidycjk/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check" /></a>
-<a href="https://lifecycle.r-lib.org/articles/stages.html#stable"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable" /></a>
-</p>
+[![CRAN status](https://www.r-pkg.org/badges/version/tidycjk)](https://CRAN.R-project.org/package=tidycjk)
+[![CRAN downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcranlogs.r-pkg.org%2Fdownloads%2Ftotal%2F1990-01-01%3A2030-01-01%2Ftidycjk&query=%24%5B0%5D.downloads&label=downloads&color=blue)](https://CRAN.R-project.org/package=tidycjk)
+[![R-CMD-check](https://github.com/PursuitOfDataScience/tidycjk/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/PursuitOfDataScience/tidycjk/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 <!-- badges: end -->
-```
+
+**Chinese, Japanese and Korean text in R: measured in columns, split into words, and kept in tibbles.**
 
 <img src="man/figures/hero-width.svg" width="100%" alt="Padding by character count leaves a CJK column ragged; padding by display width aligns it." />
 
@@ -35,12 +32,14 @@ library(tidycjk)
 
 | Task | Verbs |
 |---|---|
-| Detect | `has_cjk()` · `cjk_script()` · `cjk_detect_language()` · `cjk_ratio()` |
-| Lay out | `cjk_width()` · `cjk_pad()` · `cjk_truncate()` · `cjk_wrap()` |
-| Segment | `cjk_segment()` · `cjk_tokens()` · `cjk_sentences()` · `cjk_ngrams()` |
-| Clean | `to_halfwidth()` · `to_fullwidth()` · `cjk_normalize()` · `cjk_strip_punct()` |
-| Convert | `cjk_romanize()` · `cjk_simplify()` · `cjk_traditionalize()` · `to_hiragana()` · `to_katakana()` · `cjk_jamo()` · `cjk_compose_jamo()` |
-| Summarise, sort | `cjk_summary()` · `cjk_char_counts()` · `cjk_sort()` · `cjk_order()` · `cjk_blocks()` |
+| Detect | `has_cjk()` · `cjk_script()` · `cjk_detect_language()` · `cjk_han_script()` · `cjk_ratio()` |
+| Lay out | `cjk_width()` · `cjk_pad()` · `cjk_truncate()` · `cjk_wrap()` · `cjk_vertical()` |
+| Segment | `cjk_segment()` · `cjk_tokens()` · `cjk_sentences()` · `cjk_ngrams()` · `cjk_extract()` |
+| Clean | `cjk_squish()` · `cjk_autospace()` · `cjk_strip_punct()` · `cjk_strip_ruby()` · `cjk_normalize()` · `to_halfwidth()` |
+| Romanise | `cjk_romanize()` (pinyin, Jyutping, Hepburn, Kunrei, Revised Romanization) · `cjk_zhuyin()` |
+| Convert | `cjk_simplify()` · `to_shinjitai()` · `to_hangul()` · `to_hiragana()` · `cjk_jamo()` · `cjk_josa()` |
+| Numbers, characters | `cjk_numerals()` · `cjk_parse_numerals()` · `cjk_han_info()` · `cjk_blocks()` |
+| Summarise, sort | `cjk_summary()` · `cjk_char_counts()` · `cjk_sort()` |
 
 Every verb is vectorised and keeps `NA`; the three that take `(data, column)`
 return a tibble for a dplyr pipeline.
@@ -50,32 +49,28 @@ return a tibble for a dplyr pipeline.
 ```{r examples}
 cjk_detect_language(c("こんにちは", "안녕하세요", "東京都"))
 cjk_segment("我今天很開心", engine = "icu")
-cjk_pad(c("中文", "abcd"), 6)
-cjk_sort(c("張", "王", "李"), locale = "zh")
-cjk_summary(data.frame(text = c("我今天很開心", "hello 中文", "no CJK")), text)
+cjk_romanize(c("とうきょう", "종로"), japanese = "hepburn", korean = "rr")
+cjk_numerals(12345, "ja")
 ```
 
 `東京都` is Tokyo: Japanese written only in Han characters, which no script
 test can tell from Chinese, so the answer is `NA` rather than a guess.
 
-## ⚠️ Gotchas
+## 💡 Good to know
 
-| Trap | What to do |
+| When | Do |
 |---|---|
 | Han-only text has no detectable language | pass `han_only = "chinese"` if you know the corpus |
 | `engine` has no default | `"icu"` for words, `"character"` for characters |
-| `cjk_romanize()` reads each Han character alone, as Chinese | treat it as a sort key; use gibasa for Japanese readings |
+| Kanji need Japanese readings | romanise kana with `japanese = "hepburn"`; use gibasa for kanji |
 | `sort()` on Han depends on `LC_COLLATE` | `cjk_sort(x, locale = "zh")` |
-| Plain NFC rewrites 460 of the 472 compatibility ideographs | keep the original column if the distinction matters |
+| A PDF broke Chinese lines apart | `cjk_squish()` joins them without stray spaces |
 | A file in GBK, Big5 or Shift_JIS | name it when reading: `read.csv(f, fileEncoding = "GBK")` |
 
 ## 📚 Learn more
 
-Four vignettes (`tidycjk`, `segmentation`, `width-and-layout`,
-`transliteration`) and a [visual tour](https://pursuitofdatascience.github.io/tidycjk/articles/gallery.html).
+Five vignettes and a [visual tour](https://pursuitofdatascience.github.io/tidycjk/articles/gallery.html).
 For more than ICU gives: [gibasa](https://CRAN.R-project.org/package=gibasa)
-(MeCab, with part of speech),
-[udpipe](https://CRAN.R-project.org/package=udpipe) (models for all three
-languages), [jiebaR](https://github.com/qinwf/jiebaR) (archived from CRAN,
-install from GitHub) and [OpenCC](https://github.com/BYVoid/OpenCC) (regional
-vocabulary).
+(MeCab), [udpipe](https://CRAN.R-project.org/package=udpipe),
+[jiebaR](https://github.com/qinwf/jiebaR) and
+[OpenCC](https://github.com/BYVoid/OpenCC).

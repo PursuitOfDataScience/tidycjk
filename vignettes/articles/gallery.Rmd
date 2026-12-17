@@ -106,7 +106,7 @@ cjk_tokens(posts[1:2, ], text, engine = "icu")
 `engine` is still required because `"character"` answers a different
 question and would otherwise be the answer you got by accident. Note that
 `locale` does *not* pick the dictionary: ICU applies one combined
-Chinese–Japanese word list to Han and kana runs, chosen by the script of the
+Chinese-Japanese word list to Han and kana runs, chosen by the script of the
 text, so the two calls above segment the same way under any locale.
 
 ```{r engines}
@@ -228,6 +228,64 @@ Where they break, stated plainly:
 ```{r translit-limits}
 cjk_traditionalize("软件")   # characters right, Taiwanese word (軟體) wrong
 cjk_romanize("日本語")       # Han read as Chinese, not nihongo
+```
+
+## Romanisation in the named systems
+
+ICU's spelling is the default; the systems in the standards are one argument
+away. Hepburn and Kunrei-shiki for kana, the Revised Romanization as it is
+pronounced (and as road signs spell it), Jyutping for Cantonese.
+
+```{r systems}
+kana <- c("とうきょう", "まっちゃ", "コーヒー")
+cjk_romanize(kana, japanese = "hepburn")
+cjk_romanize(kana, japanese = "kunrei")
+
+ko <- c("종로", "신라", "독립문", "같이")
+cjk_romanize(ko)                  # letter for letter
+cjk_romanize(ko, korean = "rr")   # as pronounced
+
+cjk_romanize("廣東話", chinese = "jyutping")
+cjk_romanize("中文", tone = "number")
+cjk_zhuyin("中文")
+```
+
+## Characters and numerals
+
+```{r han-data}
+cjk_han_info(c("學", "学", "红"))[, c("char", "radical_char",
+                                      "total_strokes", "mandarin",
+                                      "korean", "tgh_level", "joyo")]
+cjk_han_script(c("我们", "我們", "中文"))
+to_shinjitai("舊字體")
+to_hangul("大韓民國")
+```
+
+```{r numerals}
+cjk_numerals(c(10, 1015, 100010000))
+cjk_numerals(12345, "ja")
+cjk_numerals(12345, "ko")
+cjk_numerals(107000, style = "financial")
+cjk_parse_numerals(c("三千五百", "1.5万", "二〇二六", "만 이천"))
+```
+
+## Korean particles and initials
+
+```{r korean}
+cjk_josa(c("사과", "책", "서울", "3"), "을/를")
+cjk_choseong("대한민국")
+```
+
+## Spacing, ruby and vertical text
+
+```{r spacing}
+cjk_squish("這個段落是那麼長，\n在一行寫不行。")
+cjk_autospace("我用R和Python做数据分析")
+cjk_strip_ruby("青空文庫《あおぞらぶんこ》")
+cjk_strip_ruby("青空文庫《あおぞらぶんこ》", keep = "ruby")
+cjk_extract("ジョン・スミスはコーヒーが好き", "katakana")
+cjk_expand_iteration("時々")
+cat(cjk_vertical("「東京、12月」"), "\n")
 ```
 
 ## Width forms

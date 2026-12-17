@@ -1,7 +1,7 @@
 # Differential and property tests for the verbs added in 0.2.0.
 #
 # The package already holds cjk_truncate() and the character engine to this
-# standard -- checked against a brute-force reference over random strings
+# standard: checked against a brute-force reference over random strings
 # rather than over hand-picked examples. These are the same for the new
 # verbs. The corpus deliberately mixes scripts with the things that have
 # broken this package before: the ideographic space U+3000, embedded
@@ -33,7 +33,7 @@ X <- make_corpus(300)
 test_that("the corpus actually exercises what the properties below assume", {
   # Every test in this file asserts a property over X. Each of them would
   # pass on a corpus of empty strings, so the corpus itself has to be
-  # checked -- otherwise a change to the pool, or a generator that quietly
+  # checked; otherwise a change to the pool, or a generator that quietly
   # stopped working, would leave the whole file green and testing nothing.
   # Lower bounds rather than exact counts, so tuning the pool does not
   # break this spuriously while degeneracy still would.
@@ -56,7 +56,7 @@ test_that("cjk_ngrams agrees with a brute-force reference", {
   ref <- function(s, n) {
     # utf8ToInt(), not stri_sub(): stringi's own substring drops a leading
     # U+FEFF, so a reference built on it disagreed with the package for the
-    # wrong reason -- the reference was wrong, not cjk_ngrams().
+    # wrong reason: the reference was wrong, not cjk_ngrams().
     ch <- if (nchar(s)) intToUtf8(utf8ToInt(s), multiple = TRUE) else character(0)
     if (length(ch) < n) return(character(0))
     out <- character(0)
@@ -82,7 +82,7 @@ test_that("cjk_wrap preserves content, ignoring whitespace", {
   #
   # The removal is base gsub(), not stri_replace_all_fixed(): stringi strips
   # a leading byte-order mark from the *pattern* as well, so a pattern of
-  # U+FEFF alone arrives empty, warns, and returns NA for every element --
+  # U+FEFF alone arrives empty, warns, and returns NA for every element,
   # which made both sides of this comparison NA and the assertion vacuous.
   # R/ranges.R says the same about the production path. base gsub() does no
   # such stripping.
@@ -94,7 +94,7 @@ test_that("cjk_wrap preserves content, ignoring whitespace", {
   # strip() is the whole assertion here, so it gets the same degeneracy
   # check the corpus gets above: a helper that returns NA, or the input
   # untouched, would make the comparison below pass without testing
-  # anything. That is not hypothetical -- it is what this test did.
+  # anything. That is not hypothetical: it is what this test did.
   expect_false(any(is.na(strip(X))))
   expect_gt(sum(nzchar(strip(X))), 250L)
   expect_equal(strip("\uFEFF\u4e2d \u3000\uFEFF\u6587"), "\u4e2d\u6587")
@@ -107,7 +107,7 @@ test_that("cjk_wrap preserves content, ignoring whitespace", {
 })
 
 test_that("cjk_sentences divides text without editing it", {
-  # The pieces must concatenate back to the input exactly -- this is what
+  # The pieces must concatenate back to the input exactly; this is what
   # justifies not trimming the whitespace between sentences.
   got <- cjk_sentences(X)
   expect_equal(vapply(got, paste, character(1), collapse = ""), X)
@@ -115,7 +115,7 @@ test_that("cjk_sentences divides text without editing it", {
 
 test_that("cjk_jamo round-trips through cjk_compose_jamo for any input", {
   # cjk_compose_jamo() is NFC, so it composes everything composable and not
-  # only the jamo -- "e" plus a combining acute comes back as U+00E9. The
+  # only the jamo: "e" plus a combining acute comes back as U+00E9. The
   # guarantee is therefore NFC(x), which is x whenever x was already NFC.
   j <- cjk_jamo(X)
   back <- vapply(j, paste, character(1), collapse = "")

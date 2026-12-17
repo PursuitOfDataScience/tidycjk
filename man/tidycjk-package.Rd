@@ -8,24 +8,30 @@
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-A tidy toolkit for text that is written in Chinese, Japanese or Korean. Most text tooling in R assumes that words are separated by whitespace, which CJK writing does not use, so ordinary summaries of a text column either treat a sentence as one undifferentiated blob or split it into isolated characters. Word segmentation is a pluggable engine, with dictionary-based segmentation for Chinese and Japanese supplied through 'ICU' and further engines registrable by the caller, because where a word ends is a fact about a language and not about Unicode. 'tidycjk' classifies characters by Unicode block, reports which script and which language a text is written in, measures how much of a text is CJK, and turns those measurements into tibbles that slot straight into a 'tidyverse' workflow. It also measures display width in terminal columns, pads, truncates and wraps to a width rather than to a character count, and normalises fullwidth and halfwidth forms surgically -- including composing halfwidth katakana voiced marks into single code points -- while offering the Unicode normalisation forms separately for when a full 'NFKC' fold is what is wanted. Romanisation, conversion between simplified and traditional Han, conversion between the two kana syllabaries, and decomposition of Hangul syllables into jamo are provided on the same vectorised contract. Sentence segmentation, character n-grams, punctuation removal by Unicode category and locale-aware ordering cover the preprocessing that generic tooling gets wrong on CJK, where the sentence terminators are ideographic, a code point sort is not an alphabetical one, and the POSIX punctuation class is resolved by the C library rather than by Unicode. Language detection deliberately returns NA rather than guessing when a text is written in Han characters only, because Japanese written without kana cannot be distinguished from Chinese by script alone. Everything is derived from the Unicode specification; the package makes no network requests and needs no compiled code of its own.
+A tidy toolkit for text written in Chinese, Japanese or Korean. Most text tooling in R assumes that words are separated by spaces, which CJK writing does not use. 'tidycjk' segments words with a pluggable engine, with dictionary-based segmentation for Chinese and Japanese supplied through 'ICU'; classifies characters by Unicode block; reports which script and language a text is written in, and whether Chinese is written in simplified or traditional characters; and turns these measurements into tibbles. It measures display width in terminal columns, and pads, truncates, wraps and stacks text vertically by that width. It normalises width forms, Unicode forms and iteration marks, joins broken lines and spaces CJK from Latin by the rules of the W3C (World Wide Web Consortium) CSS (Cascading Style Sheets) Text modules, and strips the ruby annotations of the Aozora Bunko corpus. It romanises in the systems asked for by name: Hanyu Pinyin, Jyutping, Hepburn, Kunrei-shiki and the Revised Romanization of Korean with its sound changes. It writes Bopomofo; converts between simplified and traditional Han, old and new Japanese character forms, the two kana syllabaries, and Hanja and Hangul; spells and reads CJK numerals; and attaches Korean particles in the form the word takes. Radicals, stroke counts, readings, definitions and national character lists come from the Unicode Han Database, which is bundled. Language detection returns NA rather than guessing when a text is written in Han characters only, because Japanese written without kana cannot be told from Chinese by script alone. The package makes no network requests and has no compiled code of its own.
 }
 \section{Output and naming contract}{
 
 The package has two layers. The \strong{vector layer} takes a character vector
 and returns a vector of the same length, in the manner of \pkg{stringr}:
 detection (\code{\link[=has_cjk]{has_cjk()}}, \code{\link[=cjk_script]{cjk_script()}}, \code{\link[=cjk_detect_language]{cjk_detect_language()}},
-\code{\link[=cjk_ratio]{cjk_ratio()}}), layout (\code{\link[=cjk_width]{cjk_width()}}, \code{\link[=cjk_pad]{cjk_pad()}}, \code{\link[=cjk_truncate]{cjk_truncate()}},
-\code{\link[=cjk_wrap]{cjk_wrap()}}), normalisation and cleaning (\code{\link[=to_halfwidth]{to_halfwidth()}},
-\code{\link[=to_fullwidth]{to_fullwidth()}}, \code{\link[=cjk_normalize]{cjk_normalize()}}, \code{\link[=cjk_strip_punct]{cjk_strip_punct()}}),
-transliteration (\code{\link[=cjk_romanize]{cjk_romanize()}}, \code{\link[=cjk_simplify]{cjk_simplify()}},
-\code{\link[=cjk_traditionalize]{cjk_traditionalize()}}, \code{\link[=to_hiragana]{to_hiragana()}}, \code{\link[=to_katakana]{to_katakana()}},
-\code{\link[=cjk_compose_jamo]{cjk_compose_jamo()}}) and ordering (\code{\link[=cjk_sort]{cjk_sort()}}, and \code{\link[=cjk_order]{cjk_order()}}, which
-returns the indices instead). \code{\link[=cjk_segment]{cjk_segment()}}, \code{\link[=cjk_sentences]{cjk_sentences()}},
-\code{\link[=cjk_ngrams]{cjk_ngrams()}} and \code{\link[=cjk_jamo]{cjk_jamo()}} belong to the same layer but return a
-list, because the number of pieces per string varies.
+\code{\link[=cjk_ratio]{cjk_ratio()}}, \code{\link[=cjk_han_script]{cjk_han_script()}}), layout (\code{\link[=cjk_width]{cjk_width()}}, \code{\link[=cjk_pad]{cjk_pad()}},
+\code{\link[=cjk_truncate]{cjk_truncate()}}, \code{\link[=cjk_wrap]{cjk_wrap()}}, \code{\link[=cjk_vertical]{cjk_vertical()}}), normalisation and
+cleaning (\code{\link[=to_halfwidth]{to_halfwidth()}}, \code{\link[=to_fullwidth]{to_fullwidth()}}, \code{\link[=cjk_normalize]{cjk_normalize()}},
+\code{\link[=cjk_strip_punct]{cjk_strip_punct()}}, \code{\link[=cjk_squish]{cjk_squish()}}, \code{\link[=cjk_autospace]{cjk_autospace()}},
+\code{\link[=cjk_strip_ruby]{cjk_strip_ruby()}}, \code{\link[=cjk_expand_iteration]{cjk_expand_iteration()}}), transliteration
+(\code{\link[=cjk_romanize]{cjk_romanize()}}, \code{\link[=cjk_zhuyin]{cjk_zhuyin()}}, \code{\link[=cjk_simplify]{cjk_simplify()}},
+\code{\link[=cjk_traditionalize]{cjk_traditionalize()}}, \code{\link[=to_shinjitai]{to_shinjitai()}}, \code{\link[=to_kyujitai]{to_kyujitai()}}, \code{\link[=to_hangul]{to_hangul()}},
+\code{\link[=to_hiragana]{to_hiragana()}}, \code{\link[=to_katakana]{to_katakana()}}, \code{\link[=cjk_compose_jamo]{cjk_compose_jamo()}},
+\code{\link[=cjk_choseong]{cjk_choseong()}}, \code{\link[=cjk_josa]{cjk_josa()}}), numerals (\code{\link[=cjk_numerals]{cjk_numerals()}},
+\code{\link[=cjk_parse_numerals]{cjk_parse_numerals()}}) and ordering (\code{\link[=cjk_sort]{cjk_sort()}}, and \code{\link[=cjk_order]{cjk_order()}},
+which returns the indices instead). \code{\link[=cjk_segment]{cjk_segment()}}, \code{\link[=cjk_sentences]{cjk_sentences()}},
+\code{\link[=cjk_ngrams]{cjk_ngrams()}}, \code{\link[=cjk_extract]{cjk_extract()}} and \code{\link[=cjk_jamo]{cjk_jamo()}} belong to the same layer
+but return a list, because the number of pieces per string varies.
 The \strong{tidy layer} takes \code{verb(data, col, ...)} with the column unquoted and
 returns a tibble: \code{\link[=cjk_summary]{cjk_summary()}}, \code{\link[=cjk_char_counts]{cjk_char_counts()}} and \code{\link[=cjk_tokens]{cjk_tokens()}}.
+\code{\link[=cjk_han_info]{cjk_han_info()}} and \code{\link[=cjk_blocks]{cjk_blocks()}} return reference tibbles: one row per
+character looked up, and one row per Unicode block.
 
 Every vector-layer function is vectorised, propagates \code{NA} element-wise
 (the ordering verbs keep it and sort it last), and returns a zero-length
@@ -63,10 +69,22 @@ CJK input method carries those too. \code{\link[=cjk_script]{cjk_script()}} tell
 you actually have, so the wide definition never hides the detail.
 }
 
+\section{Character data}{
+
+\code{\link[=cjk_han_info]{cjk_han_info()}}, \code{\link[=cjk_han_script]{cjk_han_script()}}, \code{\link[=to_shinjitai]{to_shinjitai()}}, \code{\link[=to_hangul]{to_hangul()}},
+the Jyutping in \code{\link[=cjk_romanize]{cjk_romanize()}} and the numeral tables read fields of
+the Unicode Han Database (Unihan), version 18.0.0, bundled with the
+package and copyright Unicode, Inc. under the Unicode License v3; see
+the file \code{COPYRIGHTS} installed with the package. The data was built
+from the published files by a script in the source repository, and none
+of it is hand-written.
+}
+
 \section{Related packages}{
 
-\pkg{tidycjk} bundles one word segmenter, one romaniser and one script
-converter, all of them ICU's. These go further, each in its own direction:
+\pkg{tidycjk} bundles one word segmenter, ICU's, and romanises with ICU
+and with the systems it implements itself. These go further, each in its
+own direction:
 \itemize{
 \item Japanese morphological analysis:
 \href{https://CRAN.R-project.org/package=gibasa}{gibasa}, a MeCab binding that
@@ -81,7 +99,8 @@ downloaded separately.
 \href{https://CRAN.R-project.org/package=jiebaR}{jiebaR}, archived from CRAN
 on 2025-05-01 and installable from GitHub; \code{\link[=cjk_segmenters]{cjk_segmenters()}} shows how
 to register it as an engine.
-\item Pinyin: \href{https://CRAN.R-project.org/package=hanyupinyin}{hanyupinyin}.
+\item Pinyin with word-level readings:
+\href{https://CRAN.R-project.org/package=hanyupinyin}{hanyupinyin}.
 \item Regional vocabulary in simplified/traditional conversion, which ICU does
 not attempt: \href{https://github.com/BYVoid/OpenCC}{OpenCC}, outside R.
 \item Tokenising whitespace-delimited text:
@@ -116,6 +135,11 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Youzhi Yu \email{yuyouzhi666@icloud.com}
+
+Other contributors:
+\itemize{
+  \item Unicode, Inc. (Unihan database and CJKRadicals.txt, see inst/COPYRIGHTS) [copyright holder]
+}
 
 }
 \keyword{internal}

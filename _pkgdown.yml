@@ -42,7 +42,7 @@ reference:
   - cjk_segment
   - cjk_segmenters
   - register_cjk_segmenter
-- title: Sentences and n-grams
+- title: Sentences, n-grams and runs
   desc: >
     Preprocessing that generic tooling gets wrong on CJK: sentence
     terminators are U+3002, U+FF01 and U+FF1F rather than ".!?", and
@@ -50,7 +50,18 @@ reference:
   contents:
   - cjk_sentences
   - cjk_ngrams
+  - cjk_extract
+- title: Clean and space
+  desc: >
+    Punctuation by Unicode category, whitespace by the W3C's rules for
+    joining CJK lines, spaces between CJK and Latin, Aozora Bunko ruby, and
+    iteration marks.
+  contents:
   - cjk_strip_punct
+  - cjk_squish
+  - cjk_autospace
+  - cjk_strip_ruby
+  - cjk_expand_iteration
 - title: Order
   desc: >
     ICU collation. R's sort() reads LC_COLLATE, so the order it gives Han
@@ -63,14 +74,17 @@ reference:
   - cjk_script
   - cjk_detect_language
   - cjk_ratio
-- title: Display width
+  - cjk_han_script
+- title: Display width and layout
   desc: >
-    Terminal columns rather than characters, so CJK tables line up.
+    Terminal columns rather than characters, so CJK tables line up; and
+    vertical stacking for plot labels.
   contents:
   - cjk_width
   - cjk_pad
   - cjk_truncate
   - cjk_wrap
+  - cjk_vertical
 - title: Normalise
   desc: >
     Making strings that look the same compare the same. The width verbs
@@ -79,22 +93,40 @@ reference:
     the CJK compatibility ideographs.
   contents:
   - to_halfwidth
-  - to_fullwidth
   - cjk_normalize
-- title: Transliterate
+- title: Romanise and transliterate
   desc: >
-    Romanisation, Han script conversion, the kana syllabaries and Hangul
-    jamo. Each help page states how far it can be trusted: kana conversion
-    is a normalisation, the jamo round trip is exact, Han conversion
-    resolves ambiguity from context but not regional vocabulary, and
-    romanisation reads each Han character alone, and as Chinese.
+    ICU's romanisation by default, and the named systems on request:
+    Hepburn, Kunrei-shiki and Nihon-shiki for kana, the pronounced Revised
+    Romanization for Hangul, Jyutping and tone styles for Chinese. Han
+    script conversion, old and new Japanese forms, Hanja as Hangul, the kana
+    syllabaries and Hangul jamo.
   contents:
   - cjk_romanize
+  - cjk_zhuyin
   - cjk_simplify
+  - to_shinjitai
+  - to_hangul
   - to_hiragana
   - cjk_jamo
-- title: Reference data
+- title: Korean
   contents:
+  - cjk_josa
+  - cjk_choseong
+- title: Numerals
+  desc: >
+    Writing numbers as Chinese, Japanese and Korean numerals, and reading
+    them back.
+  contents:
+  - cjk_numerals
+  - cjk_parse_numerals
+- title: Character data
+  desc: >
+    The Unicode Han Database, bundled: radicals, strokes, readings,
+    definitions and national character lists; and the block table the
+    package is built on.
+  contents:
+  - cjk_han_info
   - cjk_blocks
 - title: Package
   contents:
@@ -111,10 +143,12 @@ navbar:
       href: articles/tidycjk.html
     - text: Segmenting CJK text
       href: articles/segmentation.html
-    - text: Width, padding, truncation and wrapping
+    - text: Width, layout and spacing
       href: articles/width-and-layout.html
     - text: Romanisation, script conversion and kana
       href: articles/transliteration.html
+    - text: Han characters, numerals and Korean particles
+      href: articles/characters-and-numerals.html
     - text: '---'
     - text: A visual tour
       href: articles/gallery.html

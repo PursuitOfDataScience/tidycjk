@@ -1,6 +1,6 @@
 """Check tidycjk's hand-written Unicode tables against an independent source.
 
-NOT RUN AT BUILD, CHECK OR RUN TIME -- `data-raw/` is in .Rbuildignore. Run it
+NOT RUN AT BUILD, CHECK OR RUN TIME; `data-raw/` is in .Rbuildignore. Run it
 by hand (`python3 data-raw/verify-tables.py`) after touching .cjk_ranges(),
 .cjk_halfwidth_katakana(), .cjk_voiced_map() or .cjk_semivoiced_map(), and
 after each Unicode release.
@@ -12,7 +12,7 @@ so it makes an independent referee. It checks that
 
   * the block table is sorted and non-overlapping, which .cjk_block_index()
     relies on for its findInterval() lookup to be correct;
-  * no block of letters is MISSING from the block table -- the one check a test
+  * no block of letters is MISSING from the block table, the one check a test
     written against the table cannot make, since what is absent from the table
     is invisible to it. Every assigned code point the referee names as a letter
     of a script tidycjk covers must be in the table or in OUT_OF_SCOPE;
@@ -141,7 +141,7 @@ if newer_samples:
 # ------------------------------------------------------------ block coverage
 # The check the sortedness assertions above cannot make: is a whole block of
 # letters missing? Bopomofo Extended (U+31A0-U+31BF) was, for the first release
-# -- 32 of the 75 assigned bopomofo letters -- and nothing here noticed, because
+# (32 of the 75 assigned bopomofo letters), and nothing here noticed, because
 # what is absent from the table is invisible to a test written against the
 # table. So work the other way round: enumerate every assigned code point the
 # referee names as a LETTER of a script tidycjk claims to cover, and require it
@@ -154,7 +154,7 @@ if newer_samples:
 # not enumerated. Three groups were missed on the first pass and are spelled out
 # here: the halfwidth letter forms are named "HALFWIDTH KATAKANA LETTER ..." and
 # "HALFWIDTH HANGUL LETTER ...", which do not start with the katakana or hangul
-# prefixes, so 106 assigned letters were invisible to the sweep -- including
+# prefixes, so 106 assigned letters were invisible to the sweep, including
 # every character in the Halfwidth Katakana row, the one row this table carves
 # out of its neighbour and therefore the likeliest to be disturbed by an edit.
 # "BOPOMOFO FINAL LETTER" likewise does not start with "BOPOMOFO LETTER", which
@@ -270,7 +270,7 @@ check(ord(ud.normalize("NFC", ka_hw)) == 0x30AC,
 
 # ------------------------------------------------------------- display width
 # The East Asian Width ranges commonly copied around as a hand-written wcwidth
-# table. tidycjk does NOT use these -- cjk_width() delegates to stringi/ICU --
+# table. tidycjk does NOT use these (cjk_width() delegates to stringi/ICU),
 # and this measures why: how many assigned code points the list gets wrong.
 WIDE_HANDWRITTEN = [(0x1100, 0x115F), (0x2E80, 0x303E), (0x3041, 0x33FF),
              (0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xA000, 0xA4CF),
@@ -278,7 +278,7 @@ WIDE_HANDWRITTEN = [(0x1100, 0x115F), (0x2E80, 0x303E), (0x3041, 0x33FF),
              (0xFE10, 0xFE19), (0xFE30, 0xFE6F), (0xFF00, 0xFF60),
              (0xFFE0, 0xFFE6), (0x1F300, 0x1F64F), (0x1F900, 0x1F9FF)]
 # Both directions, because either one alone flatters the hand-written table.
-# Counting only the false positives -- code points it calls wide that are not --
+# Counting only the false positives (code points it calls wide that are not)
 # gave a couple of hundred and was reported as what the table "would get wrong".
 # The false negatives are the real story: the list stops below the
 # supplementary planes, so every ideograph in Extensions B through I is called
@@ -319,7 +319,7 @@ check(ud.east_asian_width(chr(0x00B0)) == "A",
 # Everything up to here checks the literals in THIS file against the referee.
 # That is only worth anything if the literals still match the package. They are
 # hand-copied out of R/, and the moment to copy them is exactly the moment this
-# script tells you to run it -- so a stale transcription would sail through
+# script tells you to run it, so a stale transcription would sail through
 # every check above and report success about a table the package no longer has.
 #
 # So parse the R sources and diff them against the literals. No R needed: the
@@ -342,7 +342,7 @@ def _slice(text, start_pat, source):
     """An R function body, from its opening line to the matching '\n}'."""
     m = re.search(start_pat, text)
     if m is None:
-        fail.append(f"cannot find {start_pat!r} in {source} -- parser is stale")
+        fail.append(f"cannot find {start_pat!r} in {source}: parser is stale")
         return ""
     rest = text[m.end():]
     end = rest.find("\n}")
@@ -380,7 +380,7 @@ if ranges_src:
           f"R/ranges.R is internally ragged: {len(pairs)} ranges, "
           f"{len(blocks)} block names, {len(scripts)} script labels")
     check(r_ranges == RANGES,
-          "RANGES here no longer matches .cjk_ranges() in R/ranges.R -- "
+          "RANGES here no longer matches .cjk_ranges() in R/ranges.R; "
           "re-copy it, then re-run; every block check above was against the "
           "stale copy")
 

@@ -9,16 +9,16 @@ cjk_sentences(x, locale = NULL)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{locale}{ICU locale for the break iterator, e.g. \code{"ja"}. \code{NULL}, the
-default, uses the session default. See Details -- it does not change
+default, uses the session default. See Details: it does not change
 where CJK sentences break.}
 }
 \value{
@@ -28,8 +28,8 @@ sentences. \code{NA} gives \code{NA_character_}; the empty string gives
 }
 \description{
 Splits each string into sentences using ICU's sentence break iterator,
-which knows the CJK terminators -- the ideographic full stop U+3002, the
-fullwidth exclamation mark U+FF01 and the fullwidth question mark U+FF1F --
+which knows the CJK terminators (the ideographic full stop U+3002, the
+fullwidth exclamation mark U+FF01 and the fullwidth question mark U+FF1F)
 as well as the ASCII ones.
 }
 \details{

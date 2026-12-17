@@ -29,7 +29,7 @@ every CJK analysis.
 Only CJK characters appear; Latin letters, digits and whitespace are
 dropped. "CJK" means any block listed by \code{\link[=cjk_blocks]{cjk_blocks()}}, so ideographic
 punctuation and fullwidth forms are included and are labelled as such in
-\code{script} -- which makes this the quickest way to find out that a column you
+\code{script}, which makes this the quickest way to find out that a column you
 thought was clean is full of fullwidth spaces.
 
 Rows are ordered by descending count, and ties are broken by first

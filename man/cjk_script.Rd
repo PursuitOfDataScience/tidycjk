@@ -9,17 +9,17 @@ cjk_script(x)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 }
 \value{
 A character vector the same length as \code{x}. Strings with no CJK
-characters -- and \code{NA} strings, and \code{""} -- give \code{NA}.
+characters, \code{NA} strings and \code{""} give \code{NA}.
 }
 \description{
 \code{cjk_script()} returns the script that accounts for the most CJK characters
@@ -31,8 +31,8 @@ Only CJK characters vote. Latin letters, digits and whitespace are ignored
 entirely, so a string of English with two ideographs in it is \code{"han"} rather
 than something averaged over the whole string.
 
-Ties are broken by first appearance in the string -- not alphabetically and
-not by the session's collation -- so the result never depends on the locale.
+Ties are broken by first appearance in the string, not alphabetically and
+not by the session's collation, so the result never depends on the locale.
 }
 \examples{
 # Chinese, Japanese, Korean, then a string with no CJK at all

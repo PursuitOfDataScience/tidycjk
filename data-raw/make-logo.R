@@ -1,4 +1,4 @@
-# Generates man/figures/logo.png -- the hex sticker.
+# Generates man/figures/logo.png, the hex sticker.
 # Run with: Rscript data-raw/make-logo.R   (needs ragg and a CJK font)
 #
 # Sizes are worked out in pixels and converted: the device is res = 300, so

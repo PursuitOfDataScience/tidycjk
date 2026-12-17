@@ -1,3 +1,138 @@
+# tidycjk 0.3.0
+
+A release about the standards behind CJK text. 0.2.0 delivered what ICU
+could; 0.3.0 adds what ICU does not provide and the standards define: the
+Unicode Han Database, the romanisation systems people ask for by name, the
+CLDR and school conventions for numerals, and the W3C's rules for spacing.
+Sixteen verbs are new, `cjk_romanize()` gains four arguments, and nothing
+that worked in 0.2.0 changes its answer.
+
+## The Unicode Han Database, bundled
+
+* **`cjk_han_info()`** looks characters up in Unihan 18.0.0: radical (with
+  the simplified radical where Unihan records one), residual and total
+  strokes, Mandarin, Cantonese, Korean, Japanese and Vietnamese readings, an
+  English definition, simplified and traditional variants, the Japanese old
+  and new forms, and membership of the national lists: the 2013 Table of
+  General Standard Chinese Characters (by level), Joyo and Jinmeiyo kanji,
+  the Korean basic Hanja for education, the Hong Kong school grade and
+  Unihan Core 2020. One row per character, so it joins onto
+  `cjk_char_counts()`.
+* The data covers the 102,999 ideographs Unihan gives a radical-stroke
+  value, built by `data-raw/unihan.R` from the published files and nothing
+  else, and adds about 860 KB to the installed package. Unicode, Inc. is
+  listed as a copyright holder and `inst/COPYRIGHTS` carries the Unicode
+  License v3.
+* **`cjk_han_script()`** says whether Chinese text is in simplified or
+  traditional characters, both, or a mixture, by the four cases section 3.7.1
+  of UAX #38 sets out for Unihan's variant fields.
+* **`to_shinjitai()` and `to_kyujitai()`** convert between the old and new
+  Japanese character forms, from the `kJapaneseNewVariant` and
+  `kJapaneseOldVariant` fields new in Unicode 18.0. U+5F01, which replaced
+  three old characters, is left alone going back.
+* **`to_hangul()`** reads Hanja as Hangul and applies the Hangul
+  Orthography's rules for Sino-Korean syllables: the initial sound law, the
+  *ryeol*/*ryul* rule and *bu* for U+4E0D before *d* and *j*.
+  `initial_law = FALSE` gives North Korean readings.
+
+## Romanisation in the named systems
+
+* **`cjk_romanize()` gains `chinese`, `tone`, `japanese` and `korean`.** The
+  defaults reproduce 0.2.0 exactly, one ICU `Any-Latin` pass.
+  * `japanese = "hepburn"`, `"kunrei"` and `"nihon"` spell kana in modified
+    Hepburn (macrons, `n'`, `tch`), Kunrei-shiki (ISO 3602, circumflexes) and
+    Nihon-shiki, with the loanword syllables of the 1991 Cabinet rules.
+  * `korean = "rr"` is the Revised Romanization as pronounced: words are
+    decomposed into jamo and the sound changes of standard pronunciation
+    (liaison, nasalisation, *l*-assimilation, palatalisation, aspiration)
+    are applied before the letters are chosen. It reproduces 57 examples
+    from the 2000 notice. The four it does not are named on the help page:
+    *n*-insertion in compounds, an exception to *l* + *n* assimilation, and
+    a verb's aspiration, all of which need the word's structure.
+  * `chinese = "jyutping"` romanises Cantonese from Unihan's `kCantonese`;
+    `"pinyin_names"` reads characters as surnames. `tone = "number"` and
+    `"none"` write pinyin tones as digits or drop them, applied to the Han
+    only, so Latin text beside it keeps its accents.
+* **`cjk_zhuyin()`** writes Mandarin readings in Bopomofo, with the neutral
+  tone dot before the syllable as Taiwan's Ministry of Education places it.
+* **The help page no longer calls ICU's Korean output "Revised
+  Romanisation-style".** It is the letter-for-letter transliteration variant
+  of the system (*doglib* for *dongnip*), and `?cjk_romanize` now says so.
+
+## Numerals
+
+* **`cjk_numerals()`** spells numbers in Chinese (simplified and
+  traditional), Japanese and Korean, in cardinal, financial (anti-fraud) and
+  digit-by-digit styles, plus native Korean numerals.
+  * Japanese and Korean follow CLDR's spellout rules and agree with ICU
+    79.1's `RuleBasedNumberFormat` on all 1,409 numbers of the test fixture
+    in each of five rule sets. The one deliberate difference: native Korean
+    eleven to nineteen are one word, as Korean orthography writes them.
+  * Chinese follows the reading rules taught in Chinese schools: a gap of
+    zeros is one U+96F6 even across an empty myriad, so 100,010,000 has the
+    zero ICU drops, and the financial style writes the head of a number in
+    full, as the People's Bank of China's examples do. It agrees with an
+    independent implementation of those rules on all 1,402 integers of the
+    fixture, and with ICU on all 603 below 10^8, where the two conventions
+    coincide.
+* **`cjk_parse_numerals()`** reads numerals back: digits and units to 10^16,
+  financial forms (every character Unihan gives an accounting value),
+  digit-by-digit years, Arabic digits mixed with units (`"1.5"` followed by
+  U+4E07), fullwidth digits, Hangul Sino-Korean and native numerals,
+  decimals and minus signs. Everything `cjk_numerals()` writes is read back
+  exactly, in every language and style.
+
+## Korean
+
+* **`cjk_josa()`** attaches a particle in the form the word takes, *eul* or
+  *reul*, *eun* or *neun*, *(eu)ro*, and others, reading digits as they are
+  said in Sino-Korean and Hanja by their Korean reading. Where the final
+  sound cannot be read off the characters, as for a Latin word, both forms
+  are written, the way Korean software does.
+* **`cjk_choseong()`** reduces Hangul syllables to their initial consonants,
+  the key Korean search boxes match on.
+
+## Spacing, cleaning and layout
+
+* **`cjk_squish()`** collapses whitespace like `stringr::str_squish()`, but
+  removes a line break between two CJK characters instead of turning it
+  into a space, by the W3C's segment break rules (CSS Text Level 3). Korean
+  keeps its spaces; the ideographic space is content and is kept.
+* **`cjk_autospace()`** inserts a space where an ideograph touches a Latin
+  letter or a digit, by the inter-script spacing classes of CSS Text
+  Level 4. Combining marks and variation selectors stay with their base,
+  and fullwidth punctuation is never spaced.
+* **`cjk_extract()`** returns runs of the scripts asked for, such as every
+  katakana word in Japanese text.
+* **`cjk_strip_ruby()`** removes or extracts ruby annotations in Aozora
+  Bunko notation, including its bar for mixed bases, its gaiji annotations
+  and its editorial notes, and in HTML `<ruby>` markup.
+* **`cjk_expand_iteration()`** writes out the Japanese iteration marks, so
+  U+6642 U+3005 matches U+6642 U+6642.
+* **`cjk_vertical()`** stacks text one character per line for plot labels,
+  swapping the punctuation that turns sideways in vertical writing for the
+  vertical presentation forms, read from their own decompositions.
+
+## Documentation
+
+* A fifth vignette, `vignette("characters-and-numerals")`, covers the Han
+  data, numerals and Korean particles; the transliteration and layout
+  vignettes cover the new systems and verbs.
+* Every new verb keeps the package's contract: vectorised, `NA` in and `NA`
+  out, zero-length in and out, arguments checked before the zero-length
+  exit, a leading byte-order mark preserved, and every error without a
+  call. The invariant sweeps over every code point of the block table now
+  include them.
+
+## Still not in this release
+
+* **Word-level readings.** Romanisation, Jyutping, Bopomofo and `to_hangul()`
+  read one character at a time; a word with a reading of its own needs a
+  dictionary.
+* **McCune-Reischauer** for Korean, and the Revised Romanization's rules for
+  names and administrative units, which need to know what the word is.
+* **Encoding detection**, declined in 0.2.0 for the reason given then.
+
 # tidycjk 0.2.0
 
 A release about the gap between what the package could do and what it said it

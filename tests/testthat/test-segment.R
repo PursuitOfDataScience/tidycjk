@@ -13,7 +13,7 @@ test_that("cjk_segmenters() orders by radix, not by the session's collation", {
   # cjk_segmenters() sorts method = "radix" so the list does not come back in a
   # different order on a machine with a different locale. With only "character"
   # registered there is nothing to order, so dropping the argument broke no
-  # test -- the guarantee needs names that the two orders disagree about.
+  # test: the guarantee needs names that the two orders disagree about.
   on.exit(rm(list = intersect(c("a", "B", "Z", "_x"),
                              ls(.cjk_engine_registry)),
              envir = .cjk_engine_registry), add = TRUE)
@@ -31,7 +31,7 @@ test_that("cjk_segmenters() orders by radix, not by the session's collation", {
   # testthat sets LC_COLLATE=C for reproducibility and under C collation plain
   # sort() and radix sort() agree exactly. The argument protects the *user's*
   # locale at run time, not the runner's. What the assertions above do catch is
-  # any other wrong order -- reversed, collation-cased, unsorted -- so keep
+  # any other wrong order (reversed, collation-cased, unsorted), so keep
   # them, and do not conclude from a surviving mutant that radix is pointless.
   # (Not asserted: a check on Sys.getlocale() here would couple this suite to
   # testthat's internals and fail on a testthat change, for no tidycjk reason.)
@@ -78,7 +78,7 @@ test_that("the character engine splits non-CJK runs on whitespace", {
 
 test_that("the ideographic space is whitespace, not a token", {
   # U+3000 is in the CJK Symbols and Punctuation block, so the plain block
-  # test made it a token of its own -- a space counted as a word, while the
+  # test made it a token of its own: a space counted as a word, while the
   # ASCII space beside it was dropped.
   expect_equal(
     cjk_segment(paste0("a", IDEOGRAPHIC_SPACE, "b"),
@@ -216,8 +216,8 @@ test_that("an engine can be supplied as a bare function", {
 
 test_that("an engine returning NULL tokens gets an empty character vector", {
   # cjk_segment() normalises a NULL element to character(0) so that callers see
-  # one shape. It is reachable through the public API -- a user-supplied engine
-  # that returns NULL for a row it produced nothing for -- and cjk_tokens()
+  # one shape. It is reachable through the public API (a user-supplied engine
+  # that returns NULL for a row it produced nothing for), and cjk_tokens()
   # then drops that row rather than erroring on it.
   out <- cjk_segment(c(ZH, "x"), engine = function(x, ...) list(NULL, "x"))
   expect_equal(out[[1]], character(0))
@@ -354,7 +354,7 @@ test_that("cjk_tokens() accepts a grouped data frame and drops the grouping", {
   # stringsAsFactors is explicit because it only defaulted to FALSE in R 4.0.0,
   # and DESCRIPTION claims R (>= 3.5.0). Without it, `g` arrives as a factor on
   # an older R, cjk_tokens() carries the column through unchanged as it should,
-  # and the comparison below fails against a character vector -- a bug in the
+  # and the comparison below fails against a character vector: a bug in the
   # test rather than in the package.
   df <- dplyr::group_by(
     data.frame(g = c("a", "b"), text = c(ZH, "x y"), stringsAsFactors = FALSE),
@@ -412,7 +412,7 @@ test_that("the icu engine is a built-in", {
 
 test_that("icu segments Chinese into words, not characters", {
   # The exact tokens are ICU's dictionary to choose, and a different ICU on a
-  # check farm may group them differently -- the same reasoning that keeps
+  # check farm may group them differently, the same reasoning that keeps
   # ambiguous widths out of test-width.R. What must hold on any build with a
   # CJK dictionary is that this is word segmentation rather than character
   # segmentation, and that it is lossless.
@@ -493,7 +493,7 @@ test_that("locale does not change CJK word segmentation", {
 
 test_that("an engine returning non-atomic elements is an error, not a token", {
   # as.character() deparses a list rather than coercing it, so before this
-  # check list(c(1, 2)) became the single token "c(1, 2)" -- R code spelled
+  # check list(c(1, 2)) became the single token "c(1, 2)", R code spelled
   # out as data. Same failure as the data frame case above, one level down.
   register_cjk_segmenter("bad_list", function(x, ...) list(list(c(1, 2))))
   expect_error(cjk_segment("ab", engine = "bad_list"),
@@ -539,7 +539,7 @@ test_that("neither engine deletes a byte-order mark", {
     expect_true(keeps(paste0(bom, bom), e), info = e)
     expect_true(keeps(paste0("a", bom, "b"), e), info = e)
   }
-  # The whole leading run, not just one mark -- asserted exactly, and for
+  # The whole leading run, not just one mark, asserted exactly, and for
   # both engines. Checking only that "a mark survives" let a version that
   # counted one and dropped the rest pass.
   for (e in c("character", "icu")) {
@@ -580,7 +580,7 @@ test_that("U+FEFF is tokenised like every other zero-width character", {
 
 test_that("the character engine is lossless apart from whitespace", {
   # The property the BOM guard exists to keep. base gsub(), not stringi:
-  # a stringi pattern of U+FEFF alone arrives empty -- see R/ranges.R.
+  # a stringi pattern of U+FEFF alone arrives empty; see R/ranges.R.
   strip <- function(z) gsub("[ \t\r\n\u3000]", "", z)
   set.seed(99)
   pool <- c(intToUtf8(sample(0x4E00:0x9FA0, 40), multiple = TRUE),
@@ -599,7 +599,7 @@ test_that("the character engine is lossless apart from whitespace", {
 
 test_that("the engines differ on zero-width characters, as documented", {
   # ?cjk_segmenters says the character engine returns these as tokens and
-  # the icu engine drops a string-initial one -- and that U+FEFF is the
+  # the icu engine drops a string-initial one, and that U+FEFF is the
   # exception, because stringi removes it before ICU is called rather than
   # ICU classifying it away. Pinned so the guard is not "helpfully"
   # generalised to the others, which would fight skip_word_none.

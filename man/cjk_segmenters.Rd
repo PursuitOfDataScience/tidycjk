@@ -104,8 +104,8 @@ The same shape works for any segmenter you can call from R.
 }
 
 \section{The engine contract}{
-An engine is any function taking \verb{(x, ...)} -- a character vector and the
-dots from \code{\link[=cjk_segment]{cjk_segment()}} -- and returning a list the same length as \code{x},
+An engine is any function taking \verb{(x, ...)} (a character vector and the
+dots from \code{\link[=cjk_segment]{cjk_segment()}}) and returning a list the same length as \code{x},
 each element a character vector of tokens. \code{NA} input should give
 \code{NA_character_} and the empty string should give \code{character(0)};
 \code{\link[=cjk_segment]{cjk_segment()}} checks the shape and complains if an engine breaks the
@@ -118,14 +118,14 @@ neither of the stringi calls underneath them: \code{stri_split_charclass()}
 and \code{stri_split_boundaries()} each read a leading U+FEFF as a byte-order
 mark and drop it. Both engines count it off and put it back, so a column
 read from a BOM-carrying CSV tokenises without losing a character. An
-engine you register yourself gets no such treatment -- if it calls
+engine you register yourself gets no such treatment: if it calls
 stringi, it needs the same guard.
 
 The elements are checked too, for the same reason one level down. An
 atomic element is coerced with \code{\link[=as.character]{as.character()}}, so an engine returning
 integers or a factor works; a list element is refused, because
 \code{as.character()} deparses a list rather than coercing it and
-\code{list(c(1, 2))} would otherwise arrive as the single token \code{"c(1, 2)"} --
+\code{list(c(1, 2))} would otherwise arrive as the single token \code{"c(1, 2)"},
 R code spelled out as data.
 }
 
@@ -139,7 +139,7 @@ those before the dots ever see it.
 It is worth knowing because the result does not look like an
 argument-matching problem. \code{cjk_tokens(df, text, "mine", c = 1)} matches \code{c}
 to \code{col}, which pushes the bare \code{text} into \code{engine}, where it resolves to
-\code{\link[graphics:text]{graphics::text()}} -- a function, so it is accepted as an engine -- and the
+\code{\link[graphics:text]{graphics::text()}} (a function, so it is accepted as an engine), and the
 error you get is about plotting. Single letters and short prefixes are the
 risk: \code{c}, \code{co}, \code{d}, \code{da}, \code{e}, \code{en}, \code{eng}. A longer name, or a closure
 that captures the setting instead of passing it, avoids the question:
@@ -153,9 +153,9 @@ A registration lasts for the rest of the session and there is no function
 to remove one. Registering the same name again replaces it, which is the
 way to correct an engine you got wrong.
 
-A name that matches a built-in shadows it. That is deliberate -- it is how
+A name that matches a built-in shadows it. That is deliberate (it is how
 you substitute your own tokeniser for \code{"character"} without this package
-getting a say -- but it is worth knowing that \code{"character"} is a natural
+getting a say), but it is worth knowing that \code{"character"} is a natural
 name for an engine and taking it hides the built-in for the session, with
 nothing in \code{\link[=cjk_segmenters]{cjk_segmenters()}} to show that anything changed. Pick a
 distinct name unless shadowing is what you meant.

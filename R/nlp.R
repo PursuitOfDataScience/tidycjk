@@ -9,8 +9,8 @@
 #' Split text into sentences
 #'
 #' Splits each string into sentences using ICU's sentence break iterator,
-#' which knows the CJK terminators -- the ideographic full stop U+3002, the
-#' fullwidth exclamation mark U+FF01 and the fullwidth question mark U+FF1F --
+#' which knows the CJK terminators (the ideographic full stop U+3002, the
+#' fullwidth exclamation mark U+FF01 and the fullwidth question mark U+FF1F)
 #' as well as the ASCII ones.
 #'
 #' @details
@@ -46,7 +46,7 @@
 #'
 #' @inheritParams has_cjk
 #' @param locale ICU locale for the break iterator, e.g. `"ja"`. `NULL`, the
-#'   default, uses the session default. See Details -- it does not change
+#'   default, uses the session default. See Details: it does not change
 #'   where CJK sentences break.
 #'
 #' @return A list the same length as `x`, each element a character vector of
@@ -129,8 +129,8 @@ cjk_sentences <- function(x, locale = NULL) {
 #' For a language that writes word boundaries, n-grams are a crude feature.
 #' For Chinese they are not: most words are one or two characters, so
 #' character bigrams capture the majority of them without a dictionary, and
-#' they degrade gracefully on the out-of-vocabulary terms -- names, slang,
-#' new coinages -- where a segmenter is least reliable. Compare against
+#' they degrade gracefully on the out-of-vocabulary terms (names, slang,
+#' new coinages) where a segmenter is least reliable. Compare against
 #' `cjk_segment(engine = "icu")` on your own corpus rather than assuming
 #' either wins.
 #'
@@ -177,7 +177,7 @@ cjk_ngrams <- function(x, n = 2L) {
     stop("`n` must be a single positive whole number.", call. = FALSE)
   }
   # Past the integer range, as.integer() gives NA and a bare "NAs introduced
-  # by coercion" warning naming no argument -- then `length(cp) < NA` fails
+  # by coercion" warning naming no argument, and then `length(cp) < NA` fails
   # with a missing-value error four frames down. .cjk_as_width() rejects the
   # same case for `width`; this is the same guard for `n`.
   if (n > .Machine$integer.max) {
@@ -224,7 +224,7 @@ cjk_ngrams <- function(x, n = 2L) {
 # The obvious spelling of this is gsub("[[:punct:]]", "", x), and it is
 # wrong twice over. TRE resolves [:punct:] through the C library, so under
 # LC_ALL=C it matches no CJK punctuation at all and under a UTF-8 locale it
-# matches all of it -- the same script, two answers, no warning. perl = TRUE
+# matches all of it: the same script, two answers, no warning. perl = TRUE
 # is worse rather than better: PCRE's POSIX classes are ASCII-only unless
 # (*UCP) is set, so it silently removes nothing from Chinese or Japanese in
 # any locale. ICU's \p{P} is the same set on every machine, which is the
@@ -247,7 +247,7 @@ cjk_ngrams <- function(x, n = 2L) {
 #' The usual spelling, `gsub("[[:punct:]]", "", x)`, is unreliable on CJK in
 #' two separate ways. R's default engine resolves `[:punct:]` through the C
 #' library, so under `LC_ALL=C` it removes no CJK punctuation and under a
-#' UTF-8 locale it removes all of it -- the same script gives two answers on
+#' UTF-8 locale it removes all of it: the same script gives two answers on
 #' two machines. Passing `perl = TRUE` does not fix it but hides it: PCRE's
 #' POSIX classes are ASCII-only unless `(*UCP)` is set, so that spelling
 #' silently removes nothing from Chinese or Japanese in any locale at all.
@@ -256,7 +256,7 @@ cjk_ngrams <- function(x, n = 2L) {
 #' stop U+3002, the ideographic comma U+3001, the fullwidth comma, question
 #' mark and exclamation mark, the corner and fullwidth brackets, and the
 #' katakana middle dot U+30FB that separates the parts of a transliterated
-#' name -- along with ASCII punctuation, so mixed text needs only one pass.
+#' name, along with ASCII punctuation, so mixed text needs only one pass.
 #'
 #' # What it deliberately keeps
 #'
@@ -278,7 +278,7 @@ cjk_ngrams <- function(x, n = 2L) {
 #' boundary, a "word" that was never written. A space keeps the boundary,
 #' and every verb here that walks a string already declines to cross
 #' whitespace. Pass `replacement = ""` when you want the characters closed
-#' up -- for a display string rather than for tokenising.
+#' up, for a display string rather than for tokenising.
 #'
 #' @inheritParams has_cjk
 #' @param replacement A single string to put in place of each removed
@@ -322,7 +322,7 @@ cjk_strip_punct <- function(x, replacement = " ", symbols = FALSE) {
     return(character(0))
   }
   # stri_replace_all_charclass() reads a leading U+FEFF as a byte-order mark
-  # and drops it, so it is counted off and put back -- the same guard the
+  # and drops it, so it is counted off and put back, the same guard the
   # other verbs here take, and the reason ?cjk_strip_punct promises the mark
   # survives. An interior one is not touched by either stringi or the class.
   bom <- .cjk_leading_bom(x)

@@ -10,7 +10,7 @@ test_that("cjk_wrap keeps every line inside the column budget", {
 
 test_that("cjk_wrap budgets in columns, not characters", {
   # 8 CJK characters are 16 columns, so a 8-column budget must split them
-  # into 4 lines of 2 -- a character-counting wrapper would give 1 line.
+  # into 4 lines of 2; a character-counting wrapper would give 1 line.
   lines <- strsplit(cjk_wrap(strrep("\u4e2d", 8), 4), "\n", fixed = TRUE)[[1]]
   expect_equal(length(lines), 4L)
   expect_true(all(cjk_width(lines) <= 4))
@@ -66,7 +66,7 @@ test_that("cjk_wrap applies exdent to continuation lines only", {
 test_that("cjk_wrap recycles width against x", {
   # Assert the content, not just the line count. Counting alone passed
   # vacuously: if an element is never processed it stays NA, and
-  # strsplit(NA) has length 1 -- exactly what the narrow-width case
+  # strsplit(NA) has length 1, exactly what the narrow-width case
   # expects. Mutation testing caught it.
   x <- c(strrep("\u4e2d", 4), strrep("\u4e2d", 4))
   out <- cjk_wrap(x, c(2, 8))
@@ -180,7 +180,7 @@ test_that("lines are filled greedily at every length", {
 
 test_that("cjk_wrap returns NFC, and exactly where NFC differs", {
   # ICU line-breaks normalised text, so stri_wrap() normalises and this verb
-  # inherits it -- the one layout verb that can change a character, where
+  # inherits it: the one layout verb that can change a character, where
   # cjk_pad(), cjk_truncate() and cjk_segment() cannot. Pinned rather than
   # fixed: see ?cjk_wrap. The set is the point. If a future stringi stops
   # normalising, or starts normalising something wider, this fails.
@@ -193,7 +193,7 @@ test_that("cjk_wrap returns NFC, and exactly where NFC differs", {
   expect_identical(cjk_segment(compat, engine = "character")[[1L]], compat)
 
   # Over every code point in the block table, the characters cjk_wrap
-  # changes are precisely those NFC changes -- plus U+3000, which is
+  # changes are precisely those NFC changes, plus U+3000, which is
   # whitespace to the wrapper and so re-flows to "".
   cps <- unlist(Map(seq, cjk_blocks()$start, cjk_blocks()$end))
   cps <- cps[!(cps >= 0xD800 & cps <= 0xDFFF)]

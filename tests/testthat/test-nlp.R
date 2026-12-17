@@ -26,7 +26,7 @@ test_that("cjk_sentences keeps the NA / empty distinction", {
   expect_identical(cjk_sentences(character(0)), list())
 })
 
-test_that("cjk_sentences is lossless -- the pieces rebuild the input", {
+test_that("cjk_sentences is lossless: the pieces rebuild the input", {
   # It divides text rather than editing it, so this must hold exactly.
   for (s in c(ZH, "One. Two.", "no terminator")) {
     expect_equal(paste(cjk_sentences(s)[[1]], collapse = ""), s)
@@ -64,7 +64,7 @@ test_that("cjk_ngrams keeps the NA / empty distinction and validates n", {
   expect_identical(cjk_ngrams(character(0)), list())
   # Pin the whole message rather than just "`n`". cjk_ngrams() raises a second,
   # narrower error past the integer range, and a pattern matching only "`n`"
-  # accepts either -- so a guard that let Inf slip through to that second error
+  # accepts either, so a guard that let Inf slip through to that second error
   # would still pass here. Inf is the input that tells the two guards apart:
   # it is the one non-finite value `n < 1` does not also reject.
   msg <- "must be a single positive whole number"
@@ -158,7 +158,7 @@ test_that("cjk_strip_punct keeps the prolonged sound mark", {
 })
 
 test_that("cjk_strip_punct leaves whitespace and letters alone", {
-  # U+3000 is Zs, not P -- and the verbs downstream ignore whitespace
+  # U+3000 is Zs, not P, and the verbs downstream ignore whitespace
   expect_equal(cjk_strip_punct("\u4e2d\u3000\u6587", ""), "\u4e2d\u3000\u6587")
   expect_equal(cjk_strip_punct("\u4e2d \u6587", ""), "\u4e2d \u6587")
   expect_equal(cjk_strip_punct("\u4e2d\u6587", ""), "\u4e2d\u6587")

@@ -10,3 +10,4 @@ README.html
 tidycjk.Rcheck/
 tidycjk_*.tar.gz
 Rplots.pdf
+data-raw/cache/

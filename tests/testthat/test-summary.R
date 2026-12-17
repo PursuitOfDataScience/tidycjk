@@ -45,7 +45,7 @@ test_that("cjk_summary() handles an empty column", {
 test_that("the undefined figures are NA, not NaN", {
   # Both guards exist to turn an undefined division into NA: without them
   # prop_with_cjk is 0/0 and mean_ratio is mean(numeric(0)), and both are NaN.
-  # is.na(NaN) is TRUE, so the assertions above pass either way -- the point of
+  # is.na(NaN) is TRUE, so the assertions above pass either way: the point of
   # the guards is invisible to them. The help page says NA, and NaN prints as
   # NaN in a tibble and survives a round trip through a file as NaN, so the
   # difference is one a caller sees.
@@ -120,7 +120,7 @@ test_that("cjk_char_counts() sorts by DESCENDING count", {
 })
 
 test_that("cjk_char_counts() labels a character that first appeared late", {
-  # The block and script come from idx[match(lv, cp)] -- the block of each
+  # The block and script come from idx[match(lv, cp)], the block of each
   # character's FIRST occurrence. Replacing that with idx[seq_along(lv)] broke
   # no test, because every fixture either had no repeats before a new character
   # or drew every character from one block. It takes a repeat followed by a
@@ -210,7 +210,7 @@ test_that("both verbs accept a column selected by string or by position", {
 
 test_that("a `data` that is not a data frame is reported in tidycjk's terms", {
   # dplyr reports it as "no applicable method for 'pull' applied to an object
-  # of class matrix" -- naming a function the caller never called, in a package
+  # of class matrix", naming a function the caller never called, in a package
   # they may not know they are using. That is the complaint .cjk_stri() exists
   # to answer for stringi, so the same standard applies to the tidy layer.
   for (bad in list(matrix(c("a", "b"), 2), list(text = "a"), 1:3, "abc",
@@ -227,15 +227,15 @@ test_that("a `data` that is not a data frame is reported in tidycjk's terms", {
 
 test_that("the pull handler decides on the object, not on the message", {
   # R translates its "no applicable method" text and the translations share no
-  # phrase with the English -- German "nicht anwendbare Methode", French "pas
-  # de methode ... applicable", Italian reorders the placeholders. Matching the
+  # phrase with the English (German "nicht anwendbare Methode", French "pas
+  # de methode ... applicable", Italian reorders the placeholders). Matching the
   # English wording relabelled nothing outside an English session, silently.
   # Testing the mechanism rather than a locale is not a stylistic choice: it is
   # the only thing that can work here. testthat sets LANGUAGE=C inside a test
   # block, the same way it sets LC_COLLATE=C, so R's messages are English no
   # matter what locale the suite is run in. A test that drove cjk_summary() and
   # looked at the resulting text would therefore pass under every locale even
-  # with the English-only matcher restored -- which is exactly how that bug
+  # with the English-only matcher restored, which is exactly how that bug
   # survived. Do not "improve" this into a locale-based test; it would prove
   # nothing. Pass an arbitrary message and assert the decision instead.
   expect_true(.cjk_has_pull_method(data.frame(a = 1)))
@@ -262,7 +262,7 @@ test_that("the pull handler relabels only the missing-method error", {
   expect_error(cjk_char_counts(df, nope), "nope")
   expect_error(.cjk_pull(stop("something else entirely"), data.frame(a = 1)),
                "something else")
-  # and a working pull is left alone -- data frames, tibbles and grouped_dfs
+  # and a working pull is left alone: data frames, tibbles and grouped_dfs
   expect_equal(cjk_summary(df, text)$n_docs, 1L)
   expect_equal(cjk_summary(tibble::tibble(text = ZH), text)$n_docs, 1L)
   expect_equal(

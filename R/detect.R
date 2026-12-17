@@ -14,19 +14,19 @@
 #' @details
 #' "CJK" here means any block listed by [cjk_blocks()], which includes CJK
 #' punctuation and the halfwidth and fullwidth forms as well as the ideographs
-#' and the phonetic scripts. That is deliberate -- a column typed with a CJK
-#' input method carries the punctuation too -- but it does mean that a string
+#' and the phonetic scripts. That is deliberate (a column typed with a CJK
+#' input method carries the punctuation too), but it does mean that a string
 #' of nothing but ideographic full stops (U+3002) is `TRUE`. Use [cjk_script()]
 #' when you need to know *which* kind of CJK you have.
 #'
 #' @param x A character vector. Anything else is coerced with
 #'   [as.character()]. That coercion is R's, not this package's, so a
-#'   numeric vector is measured as R chooses to write it -- which moves
+#'   numeric vector is measured as R chooses to write it, which moves
 #'   with `options(scipen)` and `options(OutDec)`, and can therefore
 #'   differ between sessions. Convert deliberately if you mean to
-#'   measure numbers; these verbs are for text. A list is *not* coerced --
+#'   measure numbers; these verbs are for text. A list is *not* coerced:
 #'   [as.character()] deparses one rather than coercing it, so the text
-#'   measured would be the R code that builds the list -- so a list, a data
+#'   measured would be the R code that builds the list. So a list, a data
 #'   frame or a function is an error naming what to do instead.
 #'
 #' @return A logical vector the same length as `x`. `NA` input gives `NA`; the
@@ -65,13 +65,13 @@ has_cjk <- function(x) {
 #' entirely, so a string of English with two ideographs in it is `"han"` rather
 #' than something averaged over the whole string.
 #'
-#' Ties are broken by first appearance in the string -- not alphabetically and
-#' not by the session's collation -- so the result never depends on the locale.
+#' Ties are broken by first appearance in the string, not alphabetically and
+#' not by the session's collation, so the result never depends on the locale.
 #'
 #' @inheritParams has_cjk
 #'
 #' @return A character vector the same length as `x`. Strings with no CJK
-#'   characters -- and `NA` strings, and `""` -- give `NA`.
+#'   characters, `NA` strings and `""` give `NA`.
 #' @seealso [cjk_blocks()] for the script labels, [cjk_char_counts()] for the
 #'   full per-character breakdown rather than just the winner.
 #' @examples
@@ -120,9 +120,9 @@ cjk_script <- function(x) {
 #' 5. Han characters and nothing else from the list above: **`NA`** by default.
 #' 6. No CJK writing system at all: `NA`.
 #'
-#' Rule 5 is the point of the function. Japanese written without kana -- a
+#' Rule 5 is the point of the function. Japanese written without kana (a
 #' headline, a shop sign, a personal name, a compound such as U+6771 U+4EAC
-#' U+90FD (Tokyo Metropolis) -- is not distinguishable from Chinese by script
+#' U+90FD, Tokyo Metropolis) is not distinguishable from Chinese by script
 #' alone, because both are writing the same Han characters. Any package that
 #' answers `"chinese"` there is guessing, and it will be wrong on Japanese
 #' input in a way the caller cannot detect. `tidycjk` returns `NA` instead.
@@ -157,13 +157,13 @@ cjk_script <- function(x) {
 cjk_detect_language <- function(x, han_only = NA_character_) {
   # as.character() on its own is too permissive: han_only = 1 came back as the
   # language "1" and han_only = TRUE as "TRUE", so a typo was returned as an
-  # answer rather than reported. NA of any type still passes -- it is the
+  # answer rather than reported. NA of any type still passes: it is the
   # default, and it is what "undecidable" is written as.
   #
   # Two things slip past a bare is.na() and have to be excluded by name.
   # is.na(NaN) is TRUE, so han_only = NaN used to come back as the language
   # "NaN". And is.na(list(NA)) is TRUE while as.character(list(NA)) is the
-  # *string* "NA" -- not a missing value, so a downstream is.na() would call
+  # *string* "NA", not a missing value, so a downstream is.na() would call
   # it a real answer. Requiring an atomic vector rejects the list; excluding
   # NaN rejects the other.
   if (length(han_only) != 1L || !is.atomic(han_only) ||

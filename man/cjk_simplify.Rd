@@ -12,12 +12,12 @@ cjk_traditionalize(x)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 }
 \value{
@@ -31,8 +31,8 @@ characters with no counterpart, are left alone.
 \details{
 This is ICU's \code{Simplified-Traditional} pair, and it is context-aware
 rather than a per-character table. Simplified to traditional is genuinely
-one-to-many -- U+53D1 is U+767C ("to send") or U+9AEE ("hair") depending
-on the word, and U+5E72 is U+4E7E, U+5E79 or U+5E72 -- and ICU picks
+one-to-many (U+53D1 is U+767C, "to send", or U+9AEE, "hair", depending
+on the word, and U+5E72 is U+4E7E, U+5E79 or U+5E72), and ICU picks
 correctly from the surrounding characters. Twenty such words were
 checked, including the ones where the same character splits both ways
 ("after" against "empress", "inside" against "kilometre"), and every one
@@ -41,13 +41,13 @@ came out right.
 What it does not do is substitute regional vocabulary. The two standards
 differ in the words they use as well as in glyph shape, and that is
 lexical rather than orthographic. The simplified word for "software",
-U+8F6F U+4EF6, converts to U+8EDF U+4EF6 -- the correct characters, and
+U+8F6F U+4EF6, converts to U+8EDF U+4EF6: the correct characters, and
 the wrong word in Taiwan, where the term is U+8EDF U+9AD4. "Mouse" becomes
 U+9F20 U+6A19 rather than U+6ED1 U+9F20.
 
 So use these for script conversion, which is what they are good at, and
 reach for \href{https://github.com/BYVoid/OpenCC}{OpenCC} when you need
-Taiwanese or Hong Kong idiom -- its regional configurations are what carry
+Taiwanese or Hong Kong idiom; its regional configurations are what carry
 that.
 }
 \examples{

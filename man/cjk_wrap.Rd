@@ -9,12 +9,12 @@ cjk_wrap(x, width, indent = 0L, exdent = 0L, locale = NULL)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{width}{Target width in columns. Recycled against \code{x}.}
@@ -24,7 +24,7 @@ frame or a function is an error naming what to do instead.}
 \item{exdent}{Columns to indent every line after the first by.}
 
 \item{locale}{ICU locale selecting the line-breaking style, e.g. \code{"ja"} or
-\code{"ja@lb=strict"}. \code{NULL}, the default, uses the session default -- which
+\code{"ja@lb=strict"}. \code{NULL}, the default, uses the session default, which
 means the result depends on where it is run; see Details.}
 }
 \value{
@@ -42,12 +42,12 @@ it counts columns rather than characters.
 The break positions come from ICU's implementation of Unicode Annex #14,
 the line breaking algorithm, which is what makes this more than
 \code{strwrap()} with a different counter. CJK text is mostly breakable
-\emph{between} characters -- there are no spaces to break at -- but not
+\emph{between} characters, there being no spaces to break at, but not
 everywhere: a closing bracket may not begin a line, an opening bracket may
 not end one, and the ideographic full stop U+3002 may not start one
 either. Splitting every \code{width} columns would put breaks in all three
 places. Latin runs inside the same string still break on spaces. A fourth
-rule, about small kana, holds only in some locales -- see below.
+rule, about small kana, holds only in some locales; see below.
 
 Lines are returned joined by \verb{\\n}, so the result is the same length as \code{x}
 and can go straight to \code{cat()}. \code{strsplit(out, "\\n", fixed = TRUE)} gives
@@ -61,7 +61,7 @@ opportunity in it, such as a long Latin word or a stretch of a URL, and an
 \code{indent} or \code{exdent} that leaves no room for the text after it.
 }
 \section{The break style depends on the locale}{
-Annex #14 defines three line-breaking styles -- strict, normal and loose --
+Annex #14 defines three line-breaking styles (strict, normal and loose),
 and which one applies is tailored per locale. The difference that shows up
 in CJK text is small kana: under \code{"en"} a small kana may not begin a line,
 and under \code{"ja"}, which uses the looser style, it may. So the same call
@@ -90,7 +90,7 @@ A U+FEFF \emph{elsewhere} in the string may not, because re-flowing can put it
 at the start of a segment, where stringi reads it as a byte-order mark
 again and removes it. Unicode deprecated U+FEFF for any use other than
 marking the start of a stream, so this only bites text that is already
-using it against the standard's advice -- but it is a content change, and
+using it against the standard's advice, but it is a content change, and
 this page would rather say so than have you find it.
 
 Three behaviours differ from \code{\link[=cjk_pad]{cjk_pad()}} and \code{\link[=cjk_truncate]{cjk_truncate()}}, because

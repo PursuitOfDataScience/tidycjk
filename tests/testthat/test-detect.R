@@ -25,7 +25,7 @@ test_that("has_cjk() counts punctuation and fullwidth forms, as documented", {
 
 test_that("ideographs from the newer extensions count as CJK", {
   # regression: the block table stopped at Extension F, so an ideograph from
-  # Extension G, H or I -- or from the compatibility supplement -- came back as
+  # Extension G, H or I (or from the compatibility supplement) came back as
   # not CJK at all, silently, in every verb in the package
   modern <- c(EXT_I, EXT_G, EXT_H, COMPAT_SUP)
   expect_equal(has_cjk(modern), rep(TRUE, 4L))
@@ -148,7 +148,7 @@ test_that("CJK punctuation does not stop Han text being recognised", {
   # Every Han fixture above is punctuation-free, which left the commonest
   # real input untested: a Chinese sentence ends in U+3002, and U+3002 is a
   # CJK block with a script of its own ("punctuation"). The Han rule asks
-  # whether ANY character is Han, so the full stop is beside the point --
+  # whether ANY character is Han, so the full stop is beside the point,
   # but nothing pinned that, and asking whether ALL of them are Han would
   # turn every punctuated sentence into NA.
   punct <- c("\u4e2d\u3002", "\u4e2d\u6587\uff0c\u5f88\u597d\u3002",
@@ -159,7 +159,7 @@ test_that("CJK punctuation does not stop Han text being recognised", {
   expect_equal(cjk_detect_language(paste0(JA_KANA, "\u3002")), "japanese")
   expect_equal(cjk_detect_language(paste0(KO, "\u3002")), "korean")
   # cjk_script() counts rather than prioritises, so there the punctuation
-  # does carry weight -- and wins outright once it outnumbers the Han.
+  # does carry weight, and wins outright once it outnumbers the Han.
   expect_equal(cjk_script("\u4e2d\u6587\u3002"), "han")
   expect_equal(cjk_script("\u4e2d\u3002\u3002"), "punctuation")
 })
@@ -189,7 +189,7 @@ test_that("hangul beats Han when both are present", {
 test_that("the documented rule order decides when two rules both match", {
   # ?cjk_detect_language applies its rules in a fixed order: kana, then
   # kanbun, then hangul, then bopomofo. Each rule was tested against Han and
-  # none against another rule, so reordering them broke nothing -- a string
+  # none against another rule, so reordering them broke nothing: a string
   # with kana *and* hangul in it could have come back either way.
   #
   # Rule 1 (kana) outranks rule 3 (hangul), whichever comes first in the text.
@@ -254,7 +254,7 @@ test_that("han_only rejects the values that used to become languages", {
   # is.na(NaN) is TRUE, so this used to return the language "NaN"
   expect_error(cjk_detect_language(han, han_only = NaN), "`han_only`")
   # is.na(list(NA)) is TRUE and as.character(list(NA)) is the string "NA",
-  # which is not a missing value -- worse than an error, because downstream
+  # which is not a missing value: worse than an error, because downstream
   # is.na() would call it an answer
   expect_error(cjk_detect_language(han, han_only = list(NA)), "`han_only`")
   expect_error(cjk_detect_language(han, han_only = list("chinese")),

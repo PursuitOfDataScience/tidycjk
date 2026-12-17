@@ -9,12 +9,12 @@ cjk_strip_punct(x, replacement = " ", symbols = FALSE)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{replacement}{A single string to put in place of each removed
@@ -38,7 +38,7 @@ on every machine. It is the step before \code{\link[=cjk_ngrams]{cjk_ngrams()}} 
 The usual spelling, \code{gsub("[[:punct:]]", "", x)}, is unreliable on CJK in
 two separate ways. R's default engine resolves \verb{[:punct:]} through the C
 library, so under \code{LC_ALL=C} it removes no CJK punctuation and under a
-UTF-8 locale it removes all of it -- the same script gives two answers on
+UTF-8 locale it removes all of it: the same script gives two answers on
 two machines. Passing \code{perl = TRUE} does not fix it but hides it: PCRE's
 POSIX classes are ASCII-only unless \verb{(*UCP)} is set, so that spelling
 silently removes nothing from Chinese or Japanese in any locale at all.
@@ -47,7 +47,7 @@ This removes Unicode General_Category \code{P}, which is the ideographic full
 stop U+3002, the ideographic comma U+3001, the fullwidth comma, question
 mark and exclamation mark, the corner and fullwidth brackets, and the
 katakana middle dot U+30FB that separates the parts of a transliterated
-name -- along with ASCII punctuation, so mixed text needs only one pass.
+name, along with ASCII punctuation, so mixed text needs only one pass.
 }
 \section{What it deliberately keeps}{
 U+30FC, the katakana-hiragana prolonged sound mark, is a \emph{modifier
@@ -68,7 +68,7 @@ become adjacent: \code{cjk_ngrams()} then reports a bigram spanning a sentence
 boundary, a "word" that was never written. A space keeps the boundary,
 and every verb here that walks a string already declines to cross
 whitespace. Pass \code{replacement = ""} when you want the characters closed
-up -- for a display string rather than for tokenising.
+up, for a display string rather than for tokenising.
 }
 
 \examples{

@@ -37,15 +37,15 @@ carrying the other columns along. It is the CJK-aware counterpart of
 returns CJK sentences whole.
 }
 \details{
-Rows that produce no tokens -- empty strings, and text with nothing an
-engine recognises -- are dropped, as they are in \pkg{tidytext}. \code{NA} text
+Rows that produce no tokens (empty strings, and text with nothing an
+engine recognises) are dropped, as they are in \pkg{tidytext}. \code{NA} text
 yields one row with an \code{NA} token, so a missing document does not silently
 vanish from the output.
 
 The token column is called \code{token} and is added to \code{data}; an existing
 column of that name is replaced. Set \code{output} to put the tokens
 somewhere else when \code{data} already has a column worth keeping under that
-name -- the same escape hatch \pkg{tidytext}'s \code{unnest_tokens()} gives
+name, the same escape hatch \pkg{tidytext}'s \code{unnest_tokens()} gives
 you. It comes after \code{...} and so has to be named in full, which is what
 stops it competing with an engine argument for a prefix. As with
 \code{\link[=cjk_segment]{cjk_segment()}}, \code{engine} is required.

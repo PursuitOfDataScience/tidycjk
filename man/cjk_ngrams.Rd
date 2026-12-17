@@ -9,12 +9,12 @@ cjk_ngrams(x, n = 2L)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{n}{Size of each gram, a single positive whole number. Defaults to
@@ -35,8 +35,8 @@ with word segmentation while needing no model at all.
 For a language that writes word boundaries, n-grams are a crude feature.
 For Chinese they are not: most words are one or two characters, so
 character bigrams capture the majority of them without a dictionary, and
-they degrade gracefully on the out-of-vocabulary terms -- names, slang,
-new coinages -- where a segmenter is least reliable. Compare against
+they degrade gracefully on the out-of-vocabulary terms (names, slang,
+new coinages) where a segmenter is least reliable. Compare against
 \code{cjk_segment(engine = "icu")} on your own corpus rather than assuming
 either wins.
 

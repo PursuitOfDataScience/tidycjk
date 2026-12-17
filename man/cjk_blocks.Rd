@@ -70,8 +70,8 @@ are the specialist marks of Ideographic Symbols and Punctuation
 Spacing Modifier Letters, U+02EA and U+02EB, far from any CJK block.
 
 The \code{script} column takes one of eight values. Six of them name a writing
-system -- \code{"han"}, \code{"hiragana"}, \code{"katakana"}, \code{"hangul"}, \code{"bopomofo"},
-\code{"kanbun"} -- and two are ancillary: \code{"punctuation"} for the CJK Symbols and
+system (\code{"han"}, \code{"hiragana"}, \code{"katakana"}, \code{"hangul"}, \code{"bopomofo"},
+\code{"kanbun"}), and two are ancillary: \code{"punctuation"} for the CJK Symbols and
 Punctuation block, and \code{"fullwidth"} for the width-variant forms. Only the
 six writing systems are consulted by \code{\link[=cjk_detect_language]{cjk_detect_language()}}.
 }

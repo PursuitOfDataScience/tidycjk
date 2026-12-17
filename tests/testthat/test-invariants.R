@@ -1,7 +1,7 @@
 # Invariants checked over the code point space rather than over examples.
 #
 # Every other test file picks characters that illustrate something. These
-# assert laws -- idempotence, round trips, agreement with the block table --
+# assert laws (idempotence, round trips, agreement with the block table)
 # and let the whole of Unicode be the input. That found two things the
 # example-driven tests had not: cjk_wrap() normalising (pinned in
 # test-wrap.R) and every verb deparsing a list argument (test-ranges.R).
@@ -71,7 +71,13 @@ check_invariants <- function(cps) {
              function(z) cjk_normalize(z, "nfd"),
              function(z) cjk_normalize(z, "nfkc"),
              function(z) cjk_normalize(z, "nfkd"),
-             function(z) cjk_normalize(z, "nfkc_casefold"))
+             function(z) cjk_normalize(z, "nfkc_casefold"),
+             to_shinjitai, to_kyujitai, to_hangul, cjk_choseong,
+             cjk_expand_iteration, cjk_autospace, cjk_squish, cjk_zhuyin,
+             cjk_strip_ruby, cjk_vertical,
+             function(z) cjk_romanize(z, japanese = "hepburn", korean = "rr"),
+             function(z) cjk_romanize(z, japanese = "nihon",
+                                      chinese = "jyutping", tone = "none"))
   for (f in tf) {
     out <- f(x)
     expect_length(out, length(x))
@@ -104,6 +110,20 @@ check_invariants <- function(cps) {
   # kana conversion is idempotent in both directions
   expect_identical(to_hiragana(to_hiragana(x)), to_hiragana(x))
   expect_identical(to_katakana(to_katakana(x)), to_katakana(x))
+  # so are the character maps added in 0.3.0
+  for (f in list(to_shinjitai, to_hangul, cjk_choseong, cjk_autospace)) {
+    o <- f(x)
+    expect_identical(f(o), o)
+  }
+  # a lone character never gains a space or loses itself to autospacing
+  expect_identical(cjk_autospace(x), x)
+  # Han data: a row for every character, a radical exactly for those Unihan
+  # gives one, and a Han verdict exactly for Han
+  info <- cjk_han_info(x)
+  expect_identical(info$codepoint, as.integer(cps))
+  expect_identical(!is.na(info$radical), cps %in% tidycjk:::unihan$rs$cp)
+  expect_identical(!is.na(cjk_han_script(x)),
+                   cjk_script(x) %in% "han")
 }
 
 test_that("the invariants hold across a sample of every block", {
@@ -121,8 +141,8 @@ test_that("the block table is exact at every boundary, and outside", {
   # looked outside the table at all. A single exhaustive sweep of all
   # 1,112,029 valid code points found no disagreement in either direction;
   # re-running that on every CI job costs a minute to re-verify static data,
-  # so what stays here is where an interval lookup actually goes wrong --
-  # every block edge and the code point either side of it -- plus a spread
+  # so what stays here is where an interval lookup actually goes wrong
+  # (every block edge and the code point either side of it), plus a spread
   # through the gaps between blocks.
   b <- cjk_blocks()
   edges <- sort(unique(c(b$start - 1L, b$start, b$end, b$end + 1L)))

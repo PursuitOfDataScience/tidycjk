@@ -5,17 +5,23 @@
 #' The package has two layers. The **vector layer** takes a character vector
 #' and returns a vector of the same length, in the manner of \pkg{stringr}:
 #' detection ([has_cjk()], [cjk_script()], [cjk_detect_language()],
-#' [cjk_ratio()]), layout ([cjk_width()], [cjk_pad()], [cjk_truncate()],
-#' [cjk_wrap()]), normalisation and cleaning ([to_halfwidth()],
-#' [to_fullwidth()], [cjk_normalize()], [cjk_strip_punct()]),
-#' transliteration ([cjk_romanize()], [cjk_simplify()],
-#' [cjk_traditionalize()], [to_hiragana()], [to_katakana()],
-#' [cjk_compose_jamo()]) and ordering ([cjk_sort()], and [cjk_order()], which
-#' returns the indices instead). [cjk_segment()], [cjk_sentences()],
-#' [cjk_ngrams()] and [cjk_jamo()] belong to the same layer but return a
-#' list, because the number of pieces per string varies.
+#' [cjk_ratio()], [cjk_han_script()]), layout ([cjk_width()], [cjk_pad()],
+#' [cjk_truncate()], [cjk_wrap()], [cjk_vertical()]), normalisation and
+#' cleaning ([to_halfwidth()], [to_fullwidth()], [cjk_normalize()],
+#' [cjk_strip_punct()], [cjk_squish()], [cjk_autospace()],
+#' [cjk_strip_ruby()], [cjk_expand_iteration()]), transliteration
+#' ([cjk_romanize()], [cjk_zhuyin()], [cjk_simplify()],
+#' [cjk_traditionalize()], [to_shinjitai()], [to_kyujitai()], [to_hangul()],
+#' [to_hiragana()], [to_katakana()], [cjk_compose_jamo()],
+#' [cjk_choseong()], [cjk_josa()]), numerals ([cjk_numerals()],
+#' [cjk_parse_numerals()]) and ordering ([cjk_sort()], and [cjk_order()],
+#' which returns the indices instead). [cjk_segment()], [cjk_sentences()],
+#' [cjk_ngrams()], [cjk_extract()] and [cjk_jamo()] belong to the same layer
+#' but return a list, because the number of pieces per string varies.
 #' The **tidy layer** takes `verb(data, col, ...)` with the column unquoted and
 #' returns a tibble: [cjk_summary()], [cjk_char_counts()] and [cjk_tokens()].
+#' [cjk_han_info()] and [cjk_blocks()] return reference tibbles: one row per
+#' character looked up, and one row per Unicode block.
 #'
 #' Every vector-layer function is vectorised, propagates `NA` element-wise
 #' (the ordering verbs keep it and sort it last), and returns a zero-length
@@ -49,9 +55,19 @@
 #' CJK input method carries those too. [cjk_script()] tells you which of them
 #' you actually have, so the wide definition never hides the detail.
 #'
+#' @section Character data:
+#' [cjk_han_info()], [cjk_han_script()], [to_shinjitai()], [to_hangul()],
+#' the Jyutping in [cjk_romanize()] and the numeral tables read fields of
+#' the Unicode Han Database (Unihan), version 18.0.0, bundled with the
+#' package and copyright Unicode, Inc. under the Unicode License v3; see
+#' the file `COPYRIGHTS` installed with the package. The data was built
+#' from the published files by a script in the source repository, and none
+#' of it is hand-written.
+#'
 #' @section Related packages:
-#' \pkg{tidycjk} bundles one word segmenter, one romaniser and one script
-#' converter, all of them ICU's. These go further, each in its own direction:
+#' \pkg{tidycjk} bundles one word segmenter, ICU's, and romanises with ICU
+#' and with the systems it implements itself. These go further, each in its
+#' own direction:
 #'
 #' * Japanese morphological analysis:
 #'   [gibasa](https://CRAN.R-project.org/package=gibasa), a MeCab binding that
@@ -66,7 +82,8 @@
 #'   [jiebaR](https://CRAN.R-project.org/package=jiebaR), archived from CRAN
 #'   on 2025-05-01 and installable from GitHub; [cjk_segmenters()] shows how
 #'   to register it as an engine.
-#' * Pinyin: [hanyupinyin](https://CRAN.R-project.org/package=hanyupinyin).
+#' * Pinyin with word-level readings:
+#'   [hanyupinyin](https://CRAN.R-project.org/package=hanyupinyin).
 #' * Regional vocabulary in simplified/traditional conversion, which ICU does
 #'   not attempt: [OpenCC](https://github.com/BYVoid/OpenCC), outside R.
 #' * Tokenising whitespace-delimited text:

@@ -44,7 +44,7 @@ test_that("width is stable for the characters Annex #11 pins down", {
   # Deliberately NOT asserted: the degree sign, the box-drawing characters and
   # friends. ICU 60 called them one column and ICU 74 calls them two, so any
   # literal width for them is a claim about the checking machine's stringi
-  # build rather than about this package -- see ?cjk_width.
+  # build rather than about this package; see ?cjk_width.
   expect_equal(cjk_width("\u4e2d"), 2L)        # ideograph, EastAsianWidth=W
   expect_equal(cjk_width("\U00020000"), 2L)    # Extension B ideograph, =W
   expect_equal(cjk_width("\u3000"), 2L)        # ideographic space, =F
@@ -57,7 +57,7 @@ test_that("zero width comes from the general category, not from Annex #11", {
   # East Asian Width, which is why they are safe where the ambiguous letters
   # below are not: U+0301 and U+200B are zero because their general categories
   # are Mn and Cf, and the two jamo are zero because they compose onto a
-  # preceding syllable. U+0301 is in fact East Asian Ambiguous -- asserting it
+  # preceding syllable. U+0301 is in fact East Asian Ambiguous, and asserting it
   # in the block above implied a stability guarantee that class does not give.
   expect_equal(cjk_width("\u0301"), 0L)        # combining acute, Mn
   expect_equal(cjk_width("\u200b"), 0L)        # ZERO WIDTH SPACE, Cf
@@ -95,7 +95,7 @@ test_that("ambiguous-width characters are reported consistently, whatever ICU sa
 test_that("a character vector measures the same whatever the print options", {
   # The invariant users can rely on: text is text. as.character() coercion of a
   # *numeric* vector is R's formatting and moves with options(scipen) and
-  # options(OutDec) -- documented on ?has_cjk -- so this pins the half that must
+  # options(OutDec) (documented on ?has_cjk), so this pins the half that must
   # not move, and shows by contrast that the other half genuinely does.
   old <- options(scipen = 0, OutDec = ".")
   on.exit(options(old), add = TRUE)
@@ -158,7 +158,7 @@ test_that("cjk_pad() handles NA and zero-length input", {
   expect_true(is.na(cjk_pad("ab", NA)))
   expect_equal(cjk_pad(character(0), 5), character(0))
   # `width` is checked before the zero-length exit, so a bad one is an error
-  # whatever the length of `x` -- as `pad` already was
+  # whatever the length of `x`, as `pad` already was
   expect_error(cjk_pad(character(0), Inf), "finite")
   expect_error(cjk_pad(character(0), "5"), "numeric")
   expect_error(cjk_pad(character(0), numeric(0)), "at least one element")
@@ -168,7 +168,7 @@ test_that("cjk_pad() handles NA and zero-length input", {
 
 test_that("cjk_pad() does not eat a leading byte-order mark", {
   # stri_pad() strips one leading U+FEFF, reading it as a byte-order mark, and
-  # does so unconditionally -- including when the string is already wide enough
+  # does so unconditionally, including when the string is already wide enough
   # and no padding is added, which made a documented no-op return an edited
   # string. U+FEFF is zero width, so none of this changes a column count.
   bom <- "\uFEFF"
@@ -218,7 +218,7 @@ test_that("cjk_pad() refuses a width it cannot recycle", {
 
 test_that("both layout verbs reject a width that cannot be an integer", {
   # Inf and anything past the integer range are numeric, so they clear the
-  # is.numeric() check and then coerce to NA -- which is the silent
+  # is.numeric() check and then coerce to NA, which is the silent
   # missing-output failure that check exists to prevent, plus a base R warning
   # that names no argument. cjk_pad(x, Inf) is a plausible way to write "do not
   # truncate" and it used to hand back a vector of NA.
@@ -248,8 +248,8 @@ test_that("an all-NA width passes but a part-NA non-numeric one does not", {
   # The escape hatch is deliberately narrow: a width that is *entirely* NA
   # is missing input and propagates, which is why the guard tests
   # all(is.na(width)) rather than any(). A character vector that merely
-  # contains an NA is not missing input -- it is a wrong type with a hole in
-  # it -- and coercing it would give NA output plus a bare coercion warning.
+  # contains an NA is not missing input (it is a wrong type with a hole in
+  # it), and coercing it would give NA output plus a bare coercion warning.
   expect_identical(cjk_pad(c("a", "b"), c(NA, NA)), c(NA_character_, NA_character_))
   expect_error(cjk_pad(c("a", "b"), c(NA, "a")), "must be numeric")
   expect_error(cjk_pad(c("a", "b"), c(NA, "a", NA)), "must be numeric")
@@ -259,7 +259,7 @@ test_that("an all-NA width passes but a part-NA non-numeric one does not", {
 test_that("cjk_pad rejects a pad that is not one single character", {
   # The length and the NA test are separate clauses for a reason: a pad of
   # length two is not missing, and a length-two is.na() answer is not
-  # something `&&` can use -- so collapsing them turns this from the
+  # something `&&` can use, so collapsing them turns this from the
   # package's own message into a base R "invalid length" error.
   expect_error(cjk_pad("a", 5, pad = c("-", "=")), "single, non-missing")
   # A non-character pad of length one clears the length test, so the type
@@ -392,7 +392,7 @@ test_that("a string of zero-width characters fits in nought columns", {
   # too: a lone byte-order mark, a format character and a combining mark all
   # occupy no columns, so nought of them is enough. Testing width 0 before the
   # fit made cjk_truncate() answer "" for all three, deleting a character while
-  # promising not to -- the same silent edit cjk_pad() was fixed for.
+  # promising not to: the same silent edit cjk_pad() was fixed for.
   zero_width <- c("\uFEFF", "\u200b", "\u0301", "\u200b\uFEFF", "")
   for (s in zero_width) {
     expect_equal(cjk_width(s), 0L, info = sprintf("U+%04X", utf8ToInt(s)[1]))

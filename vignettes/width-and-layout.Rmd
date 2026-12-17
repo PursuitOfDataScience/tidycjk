@@ -1,5 +1,5 @@
 ---
-title: "Width, padding, truncation and wrapping"
+title: "Width, layout and spacing"
 author: 'Youzhi Yu<br><span style="font-weight: 400; font-size: 0.85em;">University of Chicago</span>'
 bibliography: tidycjk.bib
 output:
@@ -7,7 +7,7 @@ output:
     toc: true
     toc_depth: 3
 vignette: >
-  %\VignetteIndexEntry{Width, padding, truncation and wrapping}
+  %\VignetteIndexEntry{Width, layout and spacing}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -155,6 +155,53 @@ cat(cjk_wrap("tidycjk 讓中日韓文字在終端機裡對齊 and it handles Lat
 ```{r wrap-indent}
 cat(cjk_wrap(x, 14, exdent = 2))
 ```
+
+## Vertical text
+
+Chinese and Japanese are also written top to bottom, and a plot axis or an
+annotation is often the place it is wanted. `cjk_vertical()` stacks a string
+one character per line and swaps the punctuation that turns sideways in
+vertical writing for the vertical presentation forms Unicode encodes:
+
+```{r vertical}
+cat(cjk_vertical("「東京、12月」"), "\n")
+```
+
+The pairs come from the forms' own compatibility decompositions, so every
+mark Unicode has a vertical form for is covered. Characters are grapheme
+clusters, so a variation selector stays with its ideograph, and a run of up
+to `combine` ASCII letters and digits stays on one line (*tate-chu-yoko*),
+the convention for a two-digit number. In **ggplot2**, pass the result as a
+label rather than rotating it: `labs(y = cjk_vertical("人口"))`.
+
+## Joining lines and spacing scripts
+
+Text that was hard-wrapped, by a PDF extractor, an e-mail client or a
+person, has to be joined before it is counted. Joining English lines needs a
+space; joining Chinese or Japanese lines must not leave one, or every line
+break becomes a false word boundary. `cjk_squish()` follows the W3C's
+segment break rules [@csstext3]: whitespace containing a line break is
+removed between two CJK characters, and collapses to one space anywhere
+else. Korean keeps its spaces, because Korean writes spaces between words.
+
+```{r squish}
+x <- "這個段落是那麼長，\n在一行寫不行。最好\n用三行寫。"
+cjk_squish(x)
+cjk_squish("broken\n line")
+```
+
+The opposite problem is a missing space between an ideograph and a Latin
+word or a number, which reads cramped and segments badly.
+`cjk_autospace()` inserts one, following the inter-script spacing classes of
+CSS Text Level 4 [@csstext4]:
+
+```{r autospace}
+cjk_autospace("我用R和Python做数据分析，准确率为95%")
+```
+
+A space goes in only where the two are directly adjacent, so running it
+twice changes nothing, and fullwidth punctuation, which carries its own
+space, is never spaced.
 
 ## The shared contract
 

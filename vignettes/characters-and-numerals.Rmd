@@ -1,0 +1,155 @@
+---
+title: "Han characters, numerals and Korean particles"
+author: 'Youzhi Yu<br><span style="font-weight: 400; font-size: 0.85em;">University of Chicago</span>'
+bibliography: tidycjk.bib
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    toc_depth: 3
+vignette: >
+  %\VignetteIndexEntry{Han characters, numerals and Korean particles}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, message = FALSE, warning = FALSE, comment = "#>"
+)
+```
+
+```{r setup}
+library(tidycjk)
+```
+
+## The Unicode Han Database, bundled
+
+Everything a dictionary records about a Han character, its radical, its
+stroke count, its readings in five languages, its simplified and traditional
+forms and which national lists include it, is in the Unicode Han Database,
+Unihan [@uax38]. tidycjk bundles the fields that matter from Unihan 18.0.0,
+so a lookup needs no network and gives the same answer everywhere.
+
+```{r han-info}
+info <- cjk_han_info(c("中", "學", "学", "红"))
+info[, c("char", "radical", "radical_char", "total_strokes", "mandarin",
+         "definition")]
+```
+
+A simplified radical is reported in its simplified form: `红` has radical
+120, "silk", written `纟` rather than `糸`. The readings and the variant forms
+sit in their own columns:
+
+```{r han-readings}
+info[, c("char", "cantonese", "korean", "japanese_on", "japanese_kun")]
+info[, c("char", "simplified", "traditional", "japanese_new")]
+```
+
+The input is one character per element, so the result binds or joins back
+onto the data it came from. The natural partner is `cjk_char_counts()`,
+which already has one character per row:
+
+```{r han-join}
+docs <- data.frame(text = c("学而时习之，不亦说乎", "學而時習之，不亦說乎"))
+counts <- cjk_char_counts(docs, text)
+han <- counts[counts$script == "han", ]
+cbind(han[, c("char", "n")],
+      cjk_han_info(han$char)[, c("tgh_level", "joyo", "hk_grade")])
+```
+
+`tgh_level` is the level of the 2013 Table of General Standard Chinese
+Characters, where level 1 is the 3,500 most common; `joyo` is the Japanese
+list for general use; `hk_grade` the Hong Kong school grade by which a pupil
+should know the character. Together they give a quick measure of how
+demanding a text's vocabulary of characters is, in each region's terms.
+
+## Simplified or traditional?
+
+```{r han-script}
+cjk_han_script(c("我们学习", "我們學習", "中文", "我們学习"))
+```
+
+A string is `"simplified"` if it holds a character used only in simplified
+text and none used only in traditional, and the reverse; `"both"` if every
+character is shared, and `"mixed"` if it holds characters specific to each.
+Which characters are specific to a standard comes from Unihan's variant
+fields, by the four cases UAX #38 sets out. It is a test by character, so it
+says nothing about vocabulary, and it judges Japanese by two standards that
+do not describe it.
+
+## Numerals
+
+All three languages count in myriads: 10,000 is a unit of its own, and so
+are 10^8, 10^12 and 10^16. `cjk_numerals()` spells numbers out and
+`cjk_parse_numerals()` reads them back.
+
+```{r numerals}
+n <- c(15, 1015, 100010000)
+data.frame(
+  n,
+  zh = cjk_numerals(n),
+  ja = cjk_numerals(n, "ja"),
+  ko = cjk_numerals(n, "ko")
+)
+cjk_numerals(107000, style = "financial")
+cjk_numerals(2026, style = "digits")
+```
+
+The Japanese and Korean spellings are CLDR's [@cldr_rbnf], and agree with
+ICU's own number formatter on every number tested, apart from native Korean
+eleven to nineteen, which Korean orthography writes as one word. Chinese follows the rules
+taught in Chinese schools, which read a gap of zeros as one `零` even across
+an empty myriad: 100,010,000 is `一亿零一万`, where CLDR drops the zero. The
+financial forms write the head of the number in full, `壹拾万` for 100,000, as
+the People's Bank of China's examples do.
+
+Reading accepts what people write, Arabic digits mixed in included:
+
+```{r parse}
+cjk_parse_numerals(c("三千五百", "壹佰", "二〇二六", "1.5万", "３億", "만 이천",
+                     "스물다섯"))
+```
+
+Each element has to be a numeral and nothing else, because the same
+characters are also words: `一緒` ("together") starts with "one". What does
+not parse is `NA`, with a warning.
+
+```{r parse-fail, warning = TRUE}
+cjk_parse_numerals("一緒")
+```
+
+## Korean: particles and initials
+
+A Korean particle has one form after a consonant and another after a vowel,
+so a template that pastes a word and a particle together is wrong half the
+time. `cjk_josa()` picks the form:
+
+```{r josa}
+w <- c("사과", "책", "서울", "3", "Excel")
+cjk_josa(w, "을/를")
+cjk_josa(w, "으로")
+```
+
+Digits are read as they are said (`3` is *sam*, which ends in a consonant),
+Hanja by their Korean reading, and a final *l* counts as a vowel for
+*(eu)ro*. A Latin word's pronunciation cannot be read off its spelling, so
+there both forms are written, the way Korean software does.
+
+`cjk_choseong()` reduces each syllable to its initial consonant, the key
+Korean search boxes match on:
+
+```{r choseong}
+menu <- c("라면", "냉면", "만두", "라볶이")
+menu[cjk_choseong(menu) == "ㄹㅁ"]
+```
+
+## Iteration marks
+
+Japanese writes a repeated character with a mark. `cjk_expand_iteration()`
+writes it out, so that both spellings of a word match:
+
+```{r iteration}
+cjk_expand_iteration(c("人々", "時々", "いすゞ", "部分々々"))
+```
+
+## References

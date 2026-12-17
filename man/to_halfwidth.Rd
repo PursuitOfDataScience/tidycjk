@@ -12,12 +12,12 @@ to_fullwidth(x)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{compose}{Fold a syllable and a following voiced mark into the single
@@ -49,14 +49,14 @@ is silent. These functions change width and nothing else.
 constant offset of \code{0xFEE0}.
 \item The ideographic space U+3000 and the ASCII space U+0020.
 \item Halfwidth katakana U+FF61-U+FF9F, which always maps \emph{to} the fullwidth
-form -- in both directions. This is the ordinary Japanese convention
+form, in both directions. This is the ordinary Japanese convention
 (alphanumerics halfwidth, katakana fullwidth), and it is forced: the
 voiced syllables have no halfwidth form of their own, so fullwidth is the
 only representation that survives a round trip.
 }
 
 That is the whole of it, and the rest of the Halfwidth and Fullwidth Forms
-block is left alone -- which is worth naming, because those code points sit
+block is left alone, which is worth naming, because those code points sit
 immediately beside the ones above. The fullwidth currency and sign forms
 U+FFE0-U+FFE6 (cent, pound, not, macron, broken bar, yen, won) keep their
 width, so \code{to_halfwidth()} narrows the digits of a price and leaves the
@@ -103,7 +103,7 @@ mark U+309B instead, and U+FF9F to U+309C.
 The difference is only visible with \code{compose = FALSE}, and the spacing mark
 is the safer of the two there: a combining mark left loose attaches itself
 to whatever character happens to precede it. ICU shows the hazard on its own
-transform -- \code{"a"} followed by U+FF9E comes back as U+FF41 U+3099, a
+transform: \code{"a"} followed by U+FF9E comes back as U+FF41 U+3099, a
 fullwidth \code{a} wearing a voiced sound mark. With \code{compose = TRUE}, the
 default, the question does not arise: the mark is folded into the syllable
 and no bare mark survives either way.

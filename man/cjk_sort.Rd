@@ -12,16 +12,16 @@ cjk_order(x, locale = NULL, decreasing = FALSE)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{locale}{ICU locale naming the collation, e.g. \code{"zh"}. \code{NULL}, the
-default, uses the session default -- which is unlikely to order Han
+default, uses the session default, which is unlikely to order Han
 usefully, so name one.}
 
 \item{decreasing}{Reverse the order.}
@@ -57,10 +57,10 @@ column of Chinese surnames comes out in the order a Chinese reader expects.
 The collation is selected by the locale string, including the BCP 47
 variants:
 \itemize{
-\item \code{"zh"} -- Mandarin pinyin.
-\item \code{"zh-u-co-stroke"} -- stroke count, the convention in many indexes.
-\item \code{"zh-u-co-zhuyin"} -- bopomofo order.
-\item \code{"ja"} and \code{"ko"} -- Japanese and Korean.
+\item \code{"zh"}: Mandarin pinyin.
+\item \code{"zh-u-co-stroke"}: stroke count, the convention in many indexes.
+\item \code{"zh-u-co-zhuyin"}: bopomofo order.
+\item \code{"ja"} and \code{"ko"}: Japanese and Korean.
 }
 
 A locale whose \emph{language} ICU has no collation for is an error here rather
@@ -84,7 +84,7 @@ silently shorten a column.
 x <- c("\u5f35", "\u738b", "\u674e")
 
 sort(x)                        # depends on LC_COLLATE
-cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang -- on any machine
+cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang, on any machine
 
 # stroke order instead
 cjk_sort(x, locale = "zh-u-co-stroke")

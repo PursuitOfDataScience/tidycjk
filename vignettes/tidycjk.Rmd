@@ -44,19 +44,21 @@ Consortium's own library, rather than on hand-written rules:
 
 | Task | Function(s) |
 |------|-------------|
-| Detect | `has_cjk()`, `cjk_script()`, `cjk_detect_language()`, `cjk_ratio()` |
+| Detect | `has_cjk()`, `cjk_script()`, `cjk_detect_language()`, `cjk_ratio()`, `cjk_han_script()` |
 | Summarise a column | `cjk_summary()`, `cjk_char_counts()` |
 | Segment | `cjk_segment()`, `cjk_tokens()`, `cjk_segmenters()`, `register_cjk_segmenter()` |
-| Sentences, n-grams, cleaning | `cjk_sentences()`, `cjk_ngrams()`, `cjk_strip_punct()` |
+| Sentences, n-grams, extraction | `cjk_sentences()`, `cjk_ngrams()`, `cjk_extract()` |
+| Clean and space | `cjk_strip_punct()`, `cjk_squish()`, `cjk_autospace()`, `cjk_strip_ruby()`, `cjk_expand_iteration()` |
 | Order | `cjk_sort()`, `cjk_order()` |
 | Measure width | `cjk_width()` |
-| Lay out | `cjk_pad()`, `cjk_truncate()`, `cjk_wrap()` |
+| Lay out | `cjk_pad()`, `cjk_truncate()`, `cjk_wrap()`, `cjk_vertical()` |
 | Normalise | `to_halfwidth()`, `to_fullwidth()` (width), `cjk_normalize()` (Unicode forms) |
-| Romanise | `cjk_romanize()` |
-| Convert Han | `cjk_simplify()`, `cjk_traditionalize()` |
+| Romanise | `cjk_romanize()` (pinyin, Jyutping, Hepburn, Kunrei-shiki, Nihon-shiki, Revised Romanization), `cjk_zhuyin()` |
+| Convert Han | `cjk_simplify()`, `cjk_traditionalize()`, `to_shinjitai()`, `to_kyujitai()`, `to_hangul()` |
 | Convert kana | `to_hiragana()`, `to_katakana()` |
-| Hangul jamo | `cjk_jamo()`, `cjk_compose_jamo()` |
-| Reference data | `cjk_blocks()` |
+| Hangul | `cjk_jamo()`, `cjk_compose_jamo()`, `cjk_choseong()`, `cjk_josa()` |
+| Numerals | `cjk_numerals()`, `cjk_parse_numerals()` |
+| Character data | `cjk_han_info()`, `cjk_blocks()` |
 
 ```{r setup}
 library(tidycjk)
@@ -287,8 +289,32 @@ cjk_jamo("한")
 Each has limits worth knowing before you trust it. Romanisation reads each
 Han character on its own, so a word like `银行` ("bank") gets the wrong
 reading; simplified/traditional conversion resolves characters from context
-but does not substitute regional vocabulary.
+but does not substitute regional vocabulary. Named systems are there when ICU's
+defaults are not what a reader expects: Hepburn for kana, the pronounced
+Revised Romanization for Hangul, Jyutping for Cantonese.
+
+```{r systems}
+cjk_romanize("とうきょう", japanese = "hepburn")
+cjk_romanize("종로", korean = "rr")
+```
+
 `vignette("transliteration", package = "tidycjk")` covers each.
+
+## Characters and numerals
+
+The Unicode Han Database is bundled, so each Han character can be looked up
+for its radical, strokes, readings and the national lists that include it,
+and numerals can be written and read in all three languages:
+
+```{r characters}
+cjk_han_info("學")[, c("char", "radical_char", "total_strokes", "mandarin",
+                      "korean", "japanese_new")]
+cjk_numerals(12345, "ja")
+cjk_parse_numerals("三千五百")
+```
+
+`vignette("characters-and-numerals", package = "tidycjk")` covers these,
+along with Korean particles.
 
 ## What tidycjk is built on
 
@@ -300,7 +326,8 @@ head(cjk_blocks(), 8)
 nrow(cjk_blocks())
 ```
 
-Nothing here makes a network request, and the package needs no compiled code
-of its own.
+The character data comes from the Unicode Han Database, version 18.0.0,
+bundled with the package. Nothing here makes a network request, and the
+package needs no compiled code of its own.
 
 ## References

@@ -2,7 +2,7 @@
 # two summaries live here; cjk_tokens(), the third, lives in segment.R.
 #
 # This is the part of the package that does not exist anywhere else. The
-# Unicode primitives are available -- stringi has had them for years -- but
+# Unicode primitives are available (stringi has had them for years), but
 # answering "how much of this column is CJK, and which characters are in it"
 # still means writing the same twenty lines of sapply() every time. These are
 # those twenty lines, named.
@@ -10,7 +10,7 @@
 # Pull the text column, translating the one error a wrong `data` produces.
 #
 # dplyr reports a `data` it cannot pull from as "no applicable method for
-# 'pull' applied to an object of class matrix" -- naming a function the caller
+# 'pull' applied to an object of class matrix", naming a function the caller
 # never called, in a package they may not know they are using. That is the
 # same complaint .cjk_stri() answers for stringi, and the same standard ought
 # to apply here.
@@ -25,8 +25,8 @@
 # Asking whether pull() has a method for this class is the same question in
 # every locale, and it keeps the promise the message match was chosen for:
 # dplyr ships only pull.data.frame, but other packages register their own, so
-# anything that can be pulled from -- a data frame, a tibble, a grouped_df, a
-# database-backed tbl -- has its own error re-thrown untouched. Shared with
+# anything that can be pulled from (a data frame, a tibble, a grouped_df, a
+# database-backed tbl) has its own error re-thrown untouched. Shared with
 # cjk_tokens() in segment.R, the third verb of the same layer.
 .cjk_pull <- function(expr, data) {
   tryCatch(expr, error = function(e) {
@@ -46,14 +46,14 @@
   }
   # Anything else that can be pulled from. Untested, and not for want of
   # trying: reaching this loop needs a class that is not a data frame and
-  # does have a dplyr pull method, which means a backend package -- dbplyr
-  # and a driver -- in Suggests for the sake of one branch, or registering a
+  # does have a dplyr pull method, which means a backend package (dbplyr
+  # and a driver) in Suggests for the sake of one branch, or registering a
   # method into dplyr's own namespace from a test, which is not something to
   # do to another package. It stays because deleting it would silently
   # relabel a database backend's errors as bad input.
   #
   # A package registering a pull method
-  # -- dbplyr for a database-backed tbl, say -- lands it in dplyr's S3 table,
+  # (dbplyr for a database-backed tbl, say) lands it in dplyr's S3 table,
   # so one lookup finds them all. It has to name that namespace: inside this
   # handler dplyr is loaded but not attached, and a plain getS3method() cannot
   # see the generic and answers FALSE for every class, which relabelled a
@@ -82,7 +82,7 @@
 #' first and near zero on the second.
 #'
 #' `NA` entries never count as containing CJK, and they do count towards
-#' `n_docs` -- so they are in the denominator of `prop_with_cjk` and dilute it:
+#' `n_docs`, so they are in the denominator of `prop_with_cjk` and dilute it:
 #' a column that is half missing cannot score above 0.5. `mean_ratio` is the
 #' one figure they are dropped from, along with empty strings, because neither
 #' has a ratio to contribute.
@@ -136,7 +136,7 @@ cjk_summary <- function(data, col) {
 #' Only CJK characters appear; Latin letters, digits and whitespace are
 #' dropped. "CJK" means any block listed by [cjk_blocks()], so ideographic
 #' punctuation and fullwidth forms are included and are labelled as such in
-#' `script` -- which makes this the quickest way to find out that a column you
+#' `script`, which makes this the quickest way to find out that a column you
 #' thought was clean is full of fullwidth spaces.
 #'
 #' Rows are ordered by descending count, and ties are broken by first

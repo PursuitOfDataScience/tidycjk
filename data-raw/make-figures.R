@@ -142,7 +142,7 @@ show <- list(
   list(inp = "ｶﾞ",    out = to_halfwidth("ｶﾞ"),
        note = "two code points composed into one"),
   list(inp = "½ Ⅸ ①", out = to_halfwidth("½ Ⅸ ①"),
-       note = "left alone — NFKC would rewrite all three")
+       note = "left alone; NFKC would rewrite all three")
 )
 rows <- c(316, 226, 136)
 title_pair("to_halfwidth()", "changes width, and only width", 46, 386)
@@ -202,7 +202,7 @@ title_pair("cjk_segment()", "one sentence, two engines", 46, 384)
 rrect(46, 300, 948, 62, panel, r = 10)
 draw_cells(src, 78, 330, 30)
 
-# Chips start after the widest label, measured -- hardcoding the offset is
+# Chips start after the widest label, measured; hardcoding the offset is
 # what made the first version of this figure overprint them.
 chip_x <- 46 + max(vapply(rows, function(r) text_w(r$lab, 19, MONO),
                           numeric(1))) + 26

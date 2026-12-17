@@ -1,14 +1,14 @@
 # Transliteration: romanisation, Han conversion, kana, jamo.
 #
-# These wrap ICU, so the tests pin the contract this package promises -- NA
-# in/NA out, zero length, non-target scripts untouched -- rather than
+# These wrap ICU, so the tests pin the contract this package promises (NA
+# in/NA out, zero length, non-target scripts untouched) rather than
 # re-testing ICU's tables, which would just restate whatever ICU version is
 # installed. The one exception is the round trips, which are exact by
 # construction and so are safe to assert on.
 
 test_that("cjk_romanize romanises the three scripts", {
   # The readings are ICU's tables, not the Unicode standard, so a different
-  # ICU on a check farm may spell them differently -- the same reasoning that
+  # ICU on a check farm may spell them differently, the same reasoning that
   # keeps ambiguous widths out of test-width.R. Assert that each script is
   # romanised at all: Latin out, none of the original script left.
   for (s in c("\u4e2d\u6587", "\u3053\u3093\u306b\u3061\u306f", "\uc548\ub155")) {
@@ -62,7 +62,7 @@ test_that("Han conversion leaves non-Han alone and propagates NA", {
 test_that("Han conversion resolves one-to-many characters from context", {
   # ?cjk_simplify claims context-sensitivity. What holds on any ICU table is
   # that the *same* simplified character converts differently in two
-  # different words -- which a per-character mapping cannot do. Which
+  # different words, which a per-character mapping cannot do. Which
   # traditional forms it picks is ICU's choice and is not asserted.
   hs <- cjk_traditionalize(c("\u5934\u53d1", "\u53d1\u9001"))   # hair, send
   expect_false(identical(substr(hs[1], 2L, 2L), substr(hs[2], 1L, 1L)))
@@ -214,7 +214,7 @@ test_that("stringi's zero-length and NA shapes are what the guards assume", {
   # kept because the contract is ours and the
   # stringi version is unpinned. Pinning the assumption here means a change
   # in stringi shows up as a failure rather than as a verb returning the
-  # wrong shape -- the same treatment .cjk_rewidth()'s NULL guard gets.
+  # wrong shape: the same treatment .cjk_rewidth()'s NULL guard gets.
   expect_identical(stringi::stri_trans_general(character(0), "Any-Latin"),
                    character(0))
   expect_identical(
@@ -240,7 +240,7 @@ test_that("stringi's zero-length and NA shapes are what the guards assume", {
 test_that("the three counts of one Hangul syllable are what the docs say", {
   # ?cjk_jamo and the transliteration vignette both state these three
   # numbers for U+D55C. A Hangul syllable is East Asian Wide, so the column
-  # count is two, not one -- which the help page got wrong once.
+  # count is two, not one, which the help page got wrong once.
   han <- "\ud55c"
   expect_equal(nchar(han), 1L)
   expect_equal(cjk_width(han), 2L)

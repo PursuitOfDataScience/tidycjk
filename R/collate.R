@@ -3,9 +3,9 @@
 # R's sort() reads LC_COLLATE, so what it does to Han depends on the session:
 # code point order under C and en_US.UTF-8, pinyin under zh_CN.utf8, a third
 # order again under ja_JP.utf8. Every one of those is a defensible answer and
-# none of them is reproducible, which is the problem -- the same script sorts
+# none of them is reproducible, which is the problem: the same script sorts
 # a name column differently on two machines with no warning. ICU has real CJK
-# collations and stringi exposes them, so this is a thin wrapper -- with two
+# collations and stringi exposes them, so this is a thin wrapper, with two
 # guards, because the underlying functions fail quietly in ways the rest of
 # this package does not.
 
@@ -38,10 +38,10 @@
 #' The collation is selected by the locale string, including the BCP 47
 #' variants:
 #'
-#' * `"zh"` -- Mandarin pinyin.
-#' * `"zh-u-co-stroke"` -- stroke count, the convention in many indexes.
-#' * `"zh-u-co-zhuyin"` -- bopomofo order.
-#' * `"ja"` and `"ko"` -- Japanese and Korean.
+#' * `"zh"`: Mandarin pinyin.
+#' * `"zh-u-co-stroke"`: stroke count, the convention in many indexes.
+#' * `"zh-u-co-zhuyin"`: bopomofo order.
+#' * `"ja"` and `"ko"`: Japanese and Korean.
 #'
 #' A locale whose *language* ICU has no collation for is an error here rather
 #' than the silent fallback to root collation stringi would otherwise give
@@ -60,7 +60,7 @@
 #'
 #' @inheritParams has_cjk
 #' @param locale ICU locale naming the collation, e.g. `"zh"`. `NULL`, the
-#'   default, uses the session default -- which is unlikely to order Han
+#'   default, uses the session default, which is unlikely to order Han
 #'   usefully, so name one.
 #' @param decreasing Reverse the order.
 #'
@@ -73,7 +73,7 @@
 #' x <- c("\u5f35", "\u738b", "\u674e")
 #'
 #' sort(x)                        # depends on LC_COLLATE
-#' cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang -- on any machine
+#' cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang, on any machine
 #'
 #' # stroke order instead
 #' cjk_sort(x, locale = "zh-u-co-stroke")
@@ -96,7 +96,7 @@ cjk_sort <- function(x, locale = NULL, decreasing = FALSE) {
   }
   # Subset by the permutation rather than calling stri_sort(). stri_sort()
   # returns *values* that stringi has round-tripped, and that round trip
-  # drops a leading U+FEFF -- so a sorted vector came back holding different
+  # drops a leading U+FEFF, so a sorted vector came back holding different
   # strings from the one that went in, and x[cjk_order(x)] disagreed with
   # cjk_sort(x). Indexing the original can only reorder it. It is the same
   # byte-order-mark trap .cjk_codepoints() documents, reached through a

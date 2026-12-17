@@ -5,12 +5,12 @@
 # numbers and the no-break space. Someone who wants their fullwidth digits
 # narrowed rarely wants any of that. These two functions touch width and
 # nothing else. cjk_normalize(), below, is the blunt instrument for when it is
-# the right one -- and the place the compatibility ideographs are answered,
+# the right one, and the place the compatibility ideographs are answered,
 # because those are folded by every form including NFC, not by NFKC alone.
 #
 # The direction convention is the ordinary Japanese one: alphanumerics
 # halfwidth, katakana fullwidth. So to_halfwidth() narrows fullwidth ASCII
-# *and* widens halfwidth katakana -- halfwidth katakana is a legacy encoding
+# *and* widens halfwidth katakana: halfwidth katakana is a legacy encoding
 # artefact with no canonical narrow form for the voiced syllables, so
 # "normalise the width of this text" always means widening it.
 
@@ -138,7 +138,7 @@
   out <- stringi::stri_enc_fromutf32(mapped)
   # As in cjk_width(): stri_enc_fromutf32() already maps a NULL element to NA,
   # so this restores nothing on the current stringi. Kept for the same reason
-  # -- the version is unpinned and the NA contract is ours -- and pinned by a
+  # (the version is unpinned and the NA contract is ours), and pinned by a
   # test so a change in stringi surfaces as a failure.
   out[vapply(mapped, is.null, logical(1))] <- NA_character_
   out
@@ -167,13 +167,13 @@
 #'   constant offset of `0xFEE0`.
 #' * The ideographic space U+3000 and the ASCII space U+0020.
 #' * Halfwidth katakana U+FF61-U+FF9F, which always maps *to* the fullwidth
-#'   form -- in both directions. This is the ordinary Japanese convention
+#'   form, in both directions. This is the ordinary Japanese convention
 #'   (alphanumerics halfwidth, katakana fullwidth), and it is forced: the
 #'   voiced syllables have no halfwidth form of their own, so fullwidth is the
 #'   only representation that survives a round trip.
 #'
 #' That is the whole of it, and the rest of the Halfwidth and Fullwidth Forms
-#' block is left alone -- which is worth naming, because those code points sit
+#' block is left alone, which is worth naming, because those code points sit
 #' immediately beside the ones above. The fullwidth currency and sign forms
 #' U+FFE0-U+FFE6 (cent, pound, not, macron, broken bar, yen, won) keep their
 #' width, so `to_halfwidth()` narrows the digits of a price and leaves the
@@ -220,7 +220,7 @@
 #' The difference is only visible with `compose = FALSE`, and the spacing mark
 #' is the safer of the two there: a combining mark left loose attaches itself
 #' to whatever character happens to precede it. ICU shows the hazard on its own
-#' transform -- `"a"` followed by U+FF9E comes back as U+FF41 U+3099, a
+#' transform: `"a"` followed by U+FF9E comes back as U+FF41 U+3099, a
 #' fullwidth `a` wearing a voiced sound mark. With `compose = TRUE`, the
 #' default, the question does not arise: the mark is folded into the syllable
 #' and no bare mark survives either way.
@@ -282,7 +282,7 @@ to_fullwidth <- function(x) {
 # The forms are stringi's, and a bare wrapper over them would not be worth an
 # export. What is worth one is the ordering: variation selectors have to come
 # out *before* the form is applied, never after. A selector has combining
-# class zero, so it blocks canonical composition across itself -- U+0041
+# class zero, so it blocks canonical composition across itself: U+0041
 # U+FE00 U+0300 stays three code points under NFC. Strip the selector
 # afterwards and the result is A followed by a bare combining grave: not NFC,
 # although it was just normalised. Strip first and NFC composes it to U+00C0.
@@ -326,7 +326,7 @@ to_fullwidth <- function(x) {
 #' `"nfkc"` and `"nfkd"` add compatibility folding, which is lossy by design.
 #' On CJK text it narrows fullwidth ASCII, widens halfwidth katakana, turns
 #' the ideographic space U+3000 into a plain space, and unpacks circled
-#' numbers and squared kana -- U+3314 becomes the two characters
+#' numbers and squared kana: U+3314 becomes the two characters
 #' U+30AD U+30ED. That is the right trade for search and token
 #' matching and the wrong one for anything that has to be shown back to a
 #' reader. `"nfkc_casefold"` is `"nfkc"` plus case folding, for
@@ -336,7 +336,7 @@ to_fullwidth <- function(x) {
 #' `Default_Ignorable`, which the other four forms all keep. That is the
 #' variation selectors below, and with them the zero-width joiner and
 #' non-joiner, the zero-width space, the soft hyphen, the tag characters and
-#' U+FEFF -- so a byte-order mark at the front of a string survives the other
+#' U+FEFF, so a byte-order mark at the front of a string survives the other
 #' forms and does not survive this one. For matching that is the point. If
 #' you need the folding without the deletions, use `"nfkc"` and lowercase
 #' separately.
@@ -351,8 +351,8 @@ to_fullwidth <- function(x) {
 #' mappings, so **`"nfc"` rewrites them just as `"nfkc"` does**: U+FA0C
 #' becomes U+5140 and U+F900 becomes U+8C48. Of the 472 characters in the CJK
 #' Compatibility Ideographs block, 460 are folded away by plain NFC; the 12
-#' that survive -- U+FA0E, U+FA0F, U+FA11, U+FA13, U+FA14, U+FA1F, U+FA21,
-#' U+FA23, U+FA24, U+FA27, U+FA28, U+FA29 -- are unified ideographs that were
+#' that survive (U+FA0E, U+FA0F, U+FA11, U+FA13, U+FA14, U+FA1F, U+FA21,
+#' U+FA23, U+FA24, U+FA27, U+FA28, U+FA29) are unified ideographs that were
 #' encoded in that block by accident and have no mapping to apply. All 542
 #' characters of the Supplement block are folded. So the block is not
 #' preserved and not uniformly folded either: if the distinction between a
@@ -369,7 +369,7 @@ to_fullwidth <- function(x) {
 #'
 #' The set removed is Unicode's `Variation_Selector` property, not a list
 #' written out here: the sixteen at U+FE00..U+FE0F, the 240 ideographic ones
-#' at U+E0100..U+E01EF, and the Mongolian free variation selectors -- of
+#' at U+E0100..U+E01EF, and the Mongolian free variation selectors, of
 #' which there are four on a current ICU and three on one built against
 #' Unicode 10.0, because U+180F arrived in Unicode 14.0. Taking the set from
 #' the property rather than from a literal means the verb follows whichever

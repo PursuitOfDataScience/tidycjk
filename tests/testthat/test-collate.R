@@ -18,7 +18,7 @@ test_that("cjk_sort orders Han by pronunciation, not by code point", {
 
 test_that("a collation variant changes the order", {
   # Stroke order is CLDR data rather than a Unicode invariant, so the exact
-  # sequence is not asserted -- see the reasoning in test-width.R. What must
+  # sequence is not asserted; see the reasoning in test-width.R. What must
   # hold is that asking for a different collation gives a different order,
   # and still a permutation of the input.
   strokes <- cjk_sort(ZH, locale = "zh-u-co-stroke")
@@ -38,7 +38,7 @@ test_that("decreasing reverses, and is validated", {
                rev(cjk_sort(ZH, locale = "zh")))
   # All three clauses of the guard, on both verbs. Each rejects a case the
   # other two let through: a non-logical of length one clears the length
-  # test, a length-two logical clears the type test, and NA clears both --
+  # test, a length-two logical clears the type test, and NA clears both,
   # so any pair of them joined by && instead of || accepts something.
   for (verb in list(cjk_sort, cjk_order)) {
     for (bad in list(NA, 1, 0, "TRUE", NULL, c(TRUE, TRUE), logical(0),
@@ -70,7 +70,7 @@ test_that("an unknown language is an error, not a silent root-collation sort", {
 
 test_that("an unknown region falls back to the language, which is correct", {
   # "zh-CH" is a typo for "zh-CN", but ICU resolves the language and sorts by
-  # pinyin regardless -- a right answer, so the guard must NOT fire here.
+  # pinyin regardless: a right answer, so the guard must NOT fire here.
   expect_equal(cjk_sort(ZH, locale = "zh-CH"), cjk_sort(ZH, locale = "zh"))
 })
 
@@ -127,7 +127,7 @@ test_that("a malformed locale is rejected by every verb that takes one", {
 test_that("sorting reorders the input and never rewrites it", {
   # stri_sort() round-trips its values and drops a leading U+FEFF, so a
   # sorted vector used to come back holding different strings from the one
-  # that went in -- and x[cjk_order(x)] disagreed with cjk_sort(x).
+  # that went in, and x[cjk_order(x)] disagreed with cjk_sort(x).
   x <- c("\ufeff\u5f35", "\u738b", "\u674e")
   expect_setequal(cjk_sort(x, locale = "zh"), x)
   expect_equal(x[cjk_order(x, locale = "zh")], cjk_sort(x, locale = "zh"))

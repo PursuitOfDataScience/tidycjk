@@ -53,7 +53,7 @@
   if (!is.null(cached)) {
     return(cached)
   }
-  # start, end, block, script -- ascending by start, no overlaps.
+  # start, end, block, script: ascending by start, no overlaps.
   m <- rbind(
     c(0x1100,  0x11FF),
     c(0x3000,  0x303F),
@@ -197,7 +197,7 @@
 # raise.
 #
 # stringi reports mis-encoded input as "invalid UTF-8 byte sequence detected;
-# try calling stri_enc_toutf8()" -- naming a function the caller never called,
+# try calling stri_enc_toutf8()", naming a function the caller never called,
 # in a package they may not know they are using. Every exported function here
 # reaches stringi eventually, so every one of them surfaced that. A column read
 # out of a file written in a legacy CJK encoding, without that encoding being
@@ -251,12 +251,12 @@
 # Every verb here starts by coercing `x`, which lets a numeric or a factor
 # column through and is deliberate. But as.character() does not coerce a
 # list, it *deparses* it: cjk_width(list(c("a", "b"))) answered 11, the
-# display width of the eleven-character string `c("a", "b")` -- R source code
+# display width of the eleven-character string `c("a", "b")`: R source code
 # measured as if it were text, with no error and no warning. cjk_segment()
 # already caught exactly this for what an engine returns; this is the same
 # check for what a caller passes in, which is the likelier direction. The
-# list a caller has in hand is usually another verb's output --
-# cjk_jamo(), cjk_sentences() and cjk_segment() all return one -- so the
+# list a caller has in hand is usually another verb's output
+# (cjk_jamo(), cjk_sentences() and cjk_segment() all return one), so the
 # message names the two ways out rather than only the fault.
 #
 # NULL is admitted explicitly: is.atomic(NULL) was TRUE until R 4.4.0 and is
@@ -308,12 +308,12 @@
 # rather than on the warning stringi emits. That warning is not dependable:
 # stringi 1.8.7 raises "resource bundle lookup ..." for an unknown locale and
 # stringi 1.6.2 raises nothing at all, so a guard built on it was silently
-# inert on older installations -- which is the very failure it exists to
+# inert on older installations, which is the very failure it exists to
 # prevent. stri_locale_list() is present in both and agrees on every case.
 #
 # Only the language is checked. An unrecognised region resolves to the
-# language and still gives the right answer -- "zh-CH", a typo for "zh-CN",
-# sorts by pinyin -- and BCP 47 extensions such as "zh-u-co-stroke" and
+# language and still gives the right answer ("zh-CH", a typo for "zh-CN",
+# sorts by pinyin), and BCP 47 extensions such as "zh-u-co-stroke" and
 # "ja@lb=strict" are the documented way to pick a variant, so neither may be
 # rejected. The language is compared without case, because BCP 47 subtags are
 # case-insensitive and ICU treats them so: "ZH" and "Zh-Hant" sort exactly as
@@ -360,8 +360,8 @@
 
 # How many U+FEFF each element begins with.
 #
-# Several stringi entry points -- stri_enc_toutf32(), stri_sort(), stri_wrap(),
-# stri_split_boundaries(), stri_sub() -- read a *leading* U+FEFF as a
+# Several stringi entry points (stri_enc_toutf32(), stri_sort(), stri_wrap(),
+# stri_split_boundaries(), stri_sub()) read a *leading* U+FEFF as a
 # byte-order mark and drop it. .cjk_codepoints() works around it for the verbs
 # that go through code points; the verbs that call stringi directly need the
 # same guard, or they silently delete a character from text they promised only
@@ -409,7 +409,7 @@
   # it, so the character never reaches anything downstream. That is not a
   # hypothetical input: Excel on Windows writes UTF-8 CSVs with a BOM, and
   # read.csv() hands the mark back on the first field of the first row. The
-  # consequences were a wrong number and a silent edit -- cjk_ratio() answered
+  # consequences were a wrong number and a silent edit: cjk_ratio() answered
   # 1 for "\uFEFF\u4E2D", a two-character string only half of which is CJK, and
   # to_halfwidth() deleted the mark outright, against a documented promise to
   # change width and nothing else.
@@ -507,8 +507,8 @@
 #' Spacing Modifier Letters, U+02EA and U+02EB, far from any CJK block.
 #'
 #' The `script` column takes one of eight values. Six of them name a writing
-#' system -- `"han"`, `"hiragana"`, `"katakana"`, `"hangul"`, `"bopomofo"`,
-#' `"kanbun"` -- and two are ancillary: `"punctuation"` for the CJK Symbols and
+#' system (`"han"`, `"hiragana"`, `"katakana"`, `"hangul"`, `"bopomofo"`,
+#' `"kanbun"`), and two are ancillary: `"punctuation"` for the CJK Symbols and
 #' Punctuation block, and `"fullwidth"` for the width-variant forms. Only the
 #' six writing systems are consulted by [cjk_detect_language()].
 #'

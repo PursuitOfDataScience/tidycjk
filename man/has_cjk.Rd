@@ -9,12 +9,12 @@ has_cjk(x)
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 }
 \value{
@@ -28,8 +28,8 @@ one character from a CJK Unicode block.
 \details{
 "CJK" here means any block listed by \code{\link[=cjk_blocks]{cjk_blocks()}}, which includes CJK
 punctuation and the halfwidth and fullwidth forms as well as the ideographs
-and the phonetic scripts. That is deliberate -- a column typed with a CJK
-input method carries the punctuation too -- but it does mean that a string
+and the phonetic scripts. That is deliberate (a column typed with a CJK
+input method carries the punctuation too), but it does mean that a string
 of nothing but ideographic full stops (U+3002) is \code{TRUE}. Use \code{\link[=cjk_script]{cjk_script()}}
 when you need to know \emph{which} kind of CJK you have.
 }

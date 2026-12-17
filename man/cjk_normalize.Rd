@@ -13,12 +13,12 @@ cjk_normalize(
 \arguments{
 \item{x}{A character vector. Anything else is coerced with
 \code{\link[=as.character]{as.character()}}. That coercion is R's, not this package's, so a
-numeric vector is measured as R chooses to write it -- which moves
+numeric vector is measured as R chooses to write it, which moves
 with \code{options(scipen)} and \code{options(OutDec)}, and can therefore
 differ between sessions. Convert deliberately if you mean to
-measure numbers; these verbs are for text. A list is \emph{not} coerced --
+measure numbers; these verbs are for text. A list is \emph{not} coerced:
 \code{\link[=as.character]{as.character()}} deparses one rather than coercing it, so the text
-measured would be the R code that builds the list -- so a list, a data
+measured would be the R code that builds the list. So a list, a data
 frame or a function is an error naming what to do instead.}
 
 \item{form}{One of \code{"nfc"}, \code{"nfd"}, \code{"nfkc"}, \code{"nfkd"} or
@@ -53,7 +53,7 @@ form almost all text is already in and the right default.
 \code{"nfkc"} and \code{"nfkd"} add compatibility folding, which is lossy by design.
 On CJK text it narrows fullwidth ASCII, widens halfwidth katakana, turns
 the ideographic space U+3000 into a plain space, and unpacks circled
-numbers and squared kana -- U+3314 becomes the two characters
+numbers and squared kana: U+3314 becomes the two characters
 U+30AD U+30ED. That is the right trade for search and token
 matching and the wrong one for anything that has to be shown back to a
 reader. \code{"nfkc_casefold"} is \code{"nfkc"} plus case folding, for
@@ -63,7 +63,7 @@ case-insensitive matching of the Latin mixed into CJK text.
 \code{Default_Ignorable}, which the other four forms all keep. That is the
 variation selectors below, and with them the zero-width joiner and
 non-joiner, the zero-width space, the soft hyphen, the tag characters and
-U+FEFF -- so a byte-order mark at the front of a string survives the other
+U+FEFF, so a byte-order mark at the front of a string survives the other
 forms and does not survive this one. For matching that is the point. If
 you need the folding without the deletions, use \code{"nfkc"} and lowercase
 separately.
@@ -78,8 +78,8 @@ is. On Han it is not. Compatibility ideographs have \emph{singleton} canonical
 mappings, so \strong{\code{"nfc"} rewrites them just as \code{"nfkc"} does}: U+FA0C
 becomes U+5140 and U+F900 becomes U+8C48. Of the 472 characters in the CJK
 Compatibility Ideographs block, 460 are folded away by plain NFC; the 12
-that survive -- U+FA0E, U+FA0F, U+FA11, U+FA13, U+FA14, U+FA1F, U+FA21,
-U+FA23, U+FA24, U+FA27, U+FA28, U+FA29 -- are unified ideographs that were
+that survive (U+FA0E, U+FA0F, U+FA11, U+FA13, U+FA14, U+FA1F, U+FA21,
+U+FA23, U+FA24, U+FA27, U+FA28, U+FA29) are unified ideographs that were
 encoded in that block by accident and have no mapping to apply. All 542
 characters of the Supplement block are folded. So the block is not
 preserved and not uniformly folded either: if the distinction between a
@@ -96,7 +96,7 @@ can leave text that is no longer in the form just requested.
 
 The set removed is Unicode's \code{Variation_Selector} property, not a list
 written out here: the sixteen at U+FE00..U+FE0F, the 240 ideographic ones
-at U+E0100..U+E01EF, and the Mongolian free variation selectors -- of
+at U+E0100..U+E01EF, and the Mongolian free variation selectors, of
 which there are four on a current ICU and three on one built against
 Unicode 10.0, because U+180F arrived in Unicode 14.0. Taking the set from
 the property rather than from a literal means the verb follows whichever

@@ -29,7 +29,7 @@
 
 # The dictionary-free baseline: every CJK character is its own token, and each
 # run of non-CJK text is split on whitespace; whitespace itself never survives
-# as a token. It needs nothing and it is honest about what it is -- character
+# as a token. It needs nothing and it is honest about what it is: character
 # tokenisation, not word segmentation.
 # For Chinese it will split a two-character word in half, which is the very
 # thing a real segmenter exists to prevent; for Japanese and Korean it is
@@ -57,7 +57,7 @@
     # character vector, which is exactly what the vapply was assembling.
     pieces <- stringi::stri_enc_fromutf32(split(cp, run))
     # And the run's CJK-ness is is_cjk at the run's first position, which
-    # !duplicated() picks out directly -- `run` is non-decreasing, so first
+    # !duplicated() picks out directly: `run` is non-decreasing, so first
     # occurrences come out in run order. Which position is read does not
     # actually matter: a run is either one CJK character alone or a maximal
     # non-CJK stretch, so is_cjk is constant within it. The grouping above is
@@ -76,12 +76,12 @@
         # a space in a UTF-8 locale and not in a C one, so the same input
         # tokenised differently on two machines. ICU's WHITE_SPACE is the same
         # set everywhere, which is the property the rest of the package holds
-        # to -- see the note on strsplit() in .cjk_take_width().
+        # to; see the note on strsplit() in .cjk_take_width().
         #
         # The BOM guard the rest of the package takes, needed here too:
         # stri_split_charclass() reads a leading U+FEFF in its *input* as a
         # byte-order mark and drops it, and omit_empty = TRUE then discards
-        # the emptied piece -- so a mark beginning a non-CJK run vanished
+        # the emptied piece, so a mark beginning a non-CJK run vanished
         # altogether. It is the only character this happened to. U+200B,
         # U+200D, U+00AD, U+2060 and a combining mark are all zero-width,
         # all non-whitespace, and all became tokens of their own; U+FEFF
@@ -112,16 +112,16 @@
       }
     }), use.names = FALSE)
     # unlist() answers NULL for an empty list rather than character(0).
-    # Not reachable today -- the two exits above take the only inputs that
-    # leave `pieces` empty -- but the engine contract is a character vector
+    # Not reachable today (the two exits above take the only inputs that
+    # leave `pieces` empty), but the engine contract is a character vector
     # per element, and NULL is not one.
     if (is.null(out)) character(0) else out
   })
 }
 
 # ICU's dictionary-based word segmenter, reached through stringi. This is a
-# real segmenter -- it splits a six-character Chinese sentence into its four
-# words rather than into six characters -- and it costs no new dependency,
+# real segmenter (it splits a six-character Chinese sentence into its four
+# words rather than into six characters), and it costs no new dependency,
 # because stringi is already an Import and ICU ships the Chinese and Japanese
 # dictionaries inside it.
 #
@@ -140,7 +140,7 @@
 # ICU applies one combined Chinese-Japanese word list to Han and kana runs,
 # selected by the script of the text. Measured over seven CJK strings under
 # five locales, the output was identical every time. It is passed through
-# because ICU may use it elsewhere and because the guard catches a typo --
+# because ICU may use it elsewhere and because the guard catches a typo,
 # not because it switches models.
 .cjk_engine_icu <- function(x, locale = NULL, ...) {
   x <- .cjk_as_text(x)
@@ -149,7 +149,7 @@
   # stri_split_boundaries() drops a leading U+FEFF, while ICU keeps one in
   # the middle of a string and attaches it to the adjacent word. That made
   # the engine treat the same character two ways depending on where it sat,
-  # so the leading run is counted off and restored onto the first token --
+  # so the leading run is counted off and restored onto the first token,
   # the position ICU itself puts an interior one in.
   #
   # Do NOT generalise this to the other zero-width characters. They look
@@ -157,12 +157,12 @@
   # separates them: a leading U+200B, U+200D, U+00AD, U+2060, U+0301 or
   # U+FE00 comes back as a token of its own, so ICU saw it and the engine's
   # own documented rule is what removes it. A leading U+FEFF is absent even
-  # then -- stringi strips it before ICU is ever called. One is a policy
+  # then: stringi strips it before ICU is ever called. One is a policy
   # this engine opted into; the other is a character disappearing. Only the
   # second is ours to put back.
   bom <- .cjk_leading_bom(x)
   x <- .cjk_strip_bom(x, bom)
-  # skip_word_none drops everything ICU classifies as "none" -- whitespace,
+  # skip_word_none drops everything ICU classifies as "none": whitespace,
   # punctuation and symbols alike. Note that this is NOT the same rule the
   # "character" engine follows: that one drops whitespace but keeps CJK
   # punctuation, because U+3002 and friends sit in a block cjk_blocks()
@@ -186,7 +186,7 @@
     } else if (is.na(t_i[[1L]])) {
       # Not reachable: .cjk_leading_bom() counts 0 for NA, so this loop
       # never visits an NA element. Kept for the reason the identical
-      # branch in cjk_sentences() is kept -- the NA case and this one are
+      # branch in cjk_sentences() is kept: the NA case and this one are
       # the same contract, and neither should have to be rediscovered.
       t_i
     } else {
@@ -290,8 +290,8 @@
 #'
 #' # The engine contract
 #'
-#' An engine is any function taking `(x, ...)` -- a character vector and the
-#' dots from [cjk_segment()] -- and returning a list the same length as `x`,
+#' An engine is any function taking `(x, ...)` (a character vector and the
+#' dots from [cjk_segment()]) and returning a list the same length as `x`,
 #' each element a character vector of tokens. `NA` input should give
 #' `NA_character_` and the empty string should give `character(0)`;
 #' [cjk_segment()] checks the shape and complains if an engine breaks the
@@ -304,14 +304,14 @@
 #' and `stri_split_boundaries()` each read a leading U+FEFF as a byte-order
 #' mark and drop it. Both engines count it off and put it back, so a column
 #' read from a BOM-carrying CSV tokenises without losing a character. An
-#' engine you register yourself gets no such treatment -- if it calls
+#' engine you register yourself gets no such treatment: if it calls
 #' stringi, it needs the same guard.
 #'
 #' The elements are checked too, for the same reason one level down. An
 #' atomic element is coerced with [as.character()], so an engine returning
 #' integers or a factor works; a list element is refused, because
 #' `as.character()` deparses a list rather than coercing it and
-#' `list(c(1, 2))` would otherwise arrive as the single token `"c(1, 2)"` --
+#' `list(c(1, 2))` would otherwise arrive as the single token `"c(1, 2)"`,
 #' R code spelled out as data.
 #'
 #' # Passing arguments to an engine
@@ -325,7 +325,7 @@
 #' It is worth knowing because the result does not look like an
 #' argument-matching problem. `cjk_tokens(df, text, "mine", c = 1)` matches `c`
 #' to `col`, which pushes the bare `text` into `engine`, where it resolves to
-#' [graphics::text()] -- a function, so it is accepted as an engine -- and the
+#' [graphics::text()] (a function, so it is accepted as an engine), and the
 #' error you get is about plotting. Single letters and short prefixes are the
 #' risk: `c`, `co`, `d`, `da`, `e`, `en`, `eng`. A longer name, or a closure
 #' that captures the setting instead of passing it, avoids the question:
@@ -340,9 +340,9 @@
 #' to remove one. Registering the same name again replaces it, which is the
 #' way to correct an engine you got wrong.
 #'
-#' A name that matches a built-in shadows it. That is deliberate -- it is how
+#' A name that matches a built-in shadows it. That is deliberate (it is how
 #' you substitute your own tokeniser for `"character"` without this package
-#' getting a say -- but it is worth knowing that `"character"` is a natural
+#' getting a say), but it is worth knowing that `"character"` is a natural
 #' name for an engine and taking it hides the built-in for the session, with
 #' nothing in [cjk_segmenters()] to show that anything changed. Pick a
 #' distinct name unless shadowing is what you meant.
@@ -457,7 +457,7 @@ cjk_segment <- function(x, engine, ...) {
   if (missing(engine)) {
     stop("`engine` must be given; there is no safe default. Use ",
          "engine = \"character\" for character tokenisation, or register a ",
-         "word segmenter -- see ?cjk_segmenters. Available: ",
+         "word segmenter (see ?cjk_segmenters). Available: ",
          paste0("\"", cjk_segmenters(), "\"", collapse = ", "), ".",
          call. = FALSE)
   }
@@ -499,7 +499,7 @@ cjk_segment <- function(x, engine, ...) {
   }
   # Four, then: the element type too. as.character() on a list does not
   # coerce it, it *deparses* it, so an engine handing back list(c(1, 2))
-  # produced the literal token "c(1, 2)" -- a bogus token instead of an
+  # produced the literal token "c(1, 2)": a bogus token instead of an
   # error, which is the same failure the data frame check above exists to
   # stop, one level down. An atomic vector or a factor is coerced as before,
   # because as.character() means the obvious thing for both.
@@ -529,15 +529,15 @@ cjk_segment <- function(x, engine, ...) {
 #' returns CJK sentences whole.
 #'
 #' @details
-#' Rows that produce no tokens -- empty strings, and text with nothing an
-#' engine recognises -- are dropped, as they are in \pkg{tidytext}. `NA` text
+#' Rows that produce no tokens (empty strings, and text with nothing an
+#' engine recognises) are dropped, as they are in \pkg{tidytext}. `NA` text
 #' yields one row with an `NA` token, so a missing document does not silently
 #' vanish from the output.
 #'
 #' The token column is called `token` and is added to `data`; an existing
 #' column of that name is replaced. Set `output` to put the tokens
 #' somewhere else when `data` already has a column worth keeping under that
-#' name -- the same escape hatch \pkg{tidytext}'s `unnest_tokens()` gives
+#' name, the same escape hatch \pkg{tidytext}'s `unnest_tokens()` gives
 #' you. It comes after `...` and so has to be named in full, which is what
 #' stops it competing with an engine argument for a prefix. As with
 #' [cjk_segment()], `engine` is required.
@@ -567,8 +567,8 @@ cjk_segment <- function(x, engine, ...) {
 cjk_tokens <- function(data, col, engine, ..., output = "token") {
   # `output` sits after the dots deliberately, so it has to be given by its
   # full name. An argument before them can be claimed by R's partial
-  # matching from a prefix -- the hazard "Passing arguments to an engine"
-  # describes -- and an engine argument abbreviated to `out` would
+  # matching from a prefix (the hazard "Passing arguments to an engine"
+  # describes), and an engine argument abbreviated to `out` would
   # otherwise be swallowed by this one instead of reaching the engine.
   if (!is.character(output) || length(output) != 1L || is.na(output) ||
         !nzchar(output)) {
@@ -577,7 +577,7 @@ cjk_tokens <- function(data, col, engine, ..., output = "token") {
   if (missing(engine)) {
     stop("`engine` must be given; there is no safe default. Use ",
          "engine = \"character\" for character tokenisation, or register a ",
-         "word segmenter -- see ?cjk_segmenters. Available: ",
+         "word segmenter (see ?cjk_segmenters). Available: ",
          paste0("\"", cjk_segmenters(), "\"", collapse = ", "), ".",
          call. = FALSE)
   }
