@@ -18,19 +18,19 @@ cjk_order(x, locale = NULL, decreasing = FALSE)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - locale:
 
   ICU locale naming the collation, e.g. `"zh"`. `NULL`, the default,
-  uses the session default – which is unlikely to order Han usefully, so
+  uses the session default, which is unlikely to order Han usefully, so
   name one.
 
 - decreasing:
@@ -69,13 +69,13 @@ expects.
 The collation is selected by the locale string, including the BCP 47
 variants:
 
-- `"zh"` – Mandarin pinyin.
+- `"zh"`: Mandarin pinyin.
 
-- `"zh-u-co-stroke"` – stroke count, the convention in many indexes.
+- `"zh-u-co-stroke"`: stroke count, the convention in many indexes.
 
-- `"zh-u-co-zhuyin"` – bopomofo order.
+- `"zh-u-co-zhuyin"`: bopomofo order.
 
-- `"ja"` and `"ko"` – Japanese and Korean.
+- `"ja"` and `"ko"`: Japanese and Korean.
 
 A locale whose *language* ICU has no collation for is an error here
 rather than the silent fallback to root collation stringi would
@@ -107,7 +107,7 @@ x <- c("\u5f35", "\u738b", "\u674e")
 
 sort(x)                        # depends on LC_COLLATE
 #> [1] "張" "李" "王"
-cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang -- on any machine
+cjk_sort(x, locale = "zh")     # pinyin: Li, Wang, Zhang, on any machine
 #> [1] "李" "王" "張"
 
 # stroke order instead

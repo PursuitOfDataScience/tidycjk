@@ -78,8 +78,8 @@ specialist marks of Ideographic Symbols and Punctuation
 Spacing Modifier Letters, U+02EA and U+02EB, far from any CJK block.
 
 The `script` column takes one of eight values. Six of them name a
-writing system – `"han"`, `"hiragana"`, `"katakana"`, `"hangul"`,
-`"bopomofo"`, `"kanbun"` – and two are ancillary: `"punctuation"` for
+writing system (`"han"`, `"hiragana"`, `"katakana"`, `"hangul"`,
+`"bopomofo"`, `"kanbun"`), and two are ancillary: `"punctuation"` for
 the CJK Symbols and Punctuation block, and `"fullwidth"` for the
 width-variant forms. Only the six writing systems are consulted by
 [`cjk_detect_language()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_detect_language.md).

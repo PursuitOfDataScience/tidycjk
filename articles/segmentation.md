@@ -111,7 +111,7 @@ that decision were visible in the calling code.
 ### `locale` does not pick the dictionary
 
 It is natural to assume it does, and it does not. ICU applies one
-combined Chinese–Japanese word list to Han and kana runs, selected by
+combined Chinese-Japanese word list to Han and kana runs, selected by
 the *script of the text* rather than by the locale (Unicode Consortium
 2024). Segmenting seven CJK strings under `"zh"`, `"ja"`, `"ko"`, `"en"`
 and the session default gives identical output in every case.

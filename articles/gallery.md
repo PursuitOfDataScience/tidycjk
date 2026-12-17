@@ -162,7 +162,7 @@ cjk_tokens(posts[1:2, ], text, engine = "icu")
 `engine` is still required because `"character"` answers a different
 question and would otherwise be the answer you got by accident. Note
 that `locale` does *not* pick the dictionary: ICU applies one combined
-Chinese–Japanese word list to Han and kana runs, chosen by the script of
+Chinese-Japanese word list to Han and kana runs, chosen by the script of
 the text, so the two calls above segment the same way under any locale.
 
 ``` r
@@ -335,6 +335,107 @@ cjk_traditionalize("软件")   # characters right, Taiwanese word (軟體) wrong
 #> [1] "軟件"
 cjk_romanize("日本語")       # Han read as Chinese, not nihongo
 #> [1] "rì běn yǔ"
+```
+
+## Romanisation in the named systems
+
+ICU’s spelling is the default; the systems in the standards are one
+argument away. Hepburn and Kunrei-shiki for kana, the Revised
+Romanization as it is pronounced (and as road signs spell it), Jyutping
+for Cantonese.
+
+``` r
+
+kana <- c("とうきょう", "まっちゃ", "コーヒー")
+cjk_romanize(kana, japanese = "hepburn")
+#> [1] "tōkyō"  "matcha" "kōhī"
+cjk_romanize(kana, japanese = "kunrei")
+#> [1] "tôkyô"  "mattya" "kôhî"
+
+ko <- c("종로", "신라", "독립문", "같이")
+cjk_romanize(ko)                  # letter for letter
+#> [1] "jonglo"    "sinla"     "doglibmun" "gat-i"
+cjk_romanize(ko, korean = "rr")   # as pronounced
+#> [1] "jongno"     "silla"      "dongnimmun" "gachi"
+
+cjk_romanize("廣東話", chinese = "jyutping")
+#> [1] "gwong2 dung1 waa6"
+cjk_romanize("中文", tone = "number")
+#> [1] "zhong1 wen2"
+cjk_zhuyin("中文")
+#> [1] "ㄓㄨㄥ ㄨㄣˊ"
+```
+
+## Characters and numerals
+
+``` r
+
+cjk_han_info(c("學", "学", "红"))[, c("char", "radical_char",
+                                      "total_strokes", "mandarin",
+                                      "korean", "tgh_level", "joyo")]
+#> # A tibble: 3 × 7
+#>   char  radical_char total_strokes mandarin korean tgh_level joyo 
+#>   <chr> <chr>                <int> <chr>    <chr>      <int> <lgl>
+#> 1 學    子                      16 xué      학            NA FALSE
+#> 2 学    子                       8 xué      학             1 TRUE 
+#> 3 红    纟                       6 hóng     NA             1 FALSE
+cjk_han_script(c("我们", "我們", "中文"))
+#> [1] "simplified"  "traditional" "both"
+to_shinjitai("舊字體")
+#> [1] "旧字体"
+to_hangul("大韓民國")
+#> [1] "대한민국"
+```
+
+``` r
+
+cjk_numerals(c(10, 1015, 100010000))
+#> [1] "十"           "一千零一十五" "一亿零一万"
+cjk_numerals(12345, "ja")
+#> [1] "一万二千三百四十五"
+cjk_numerals(12345, "ko")
+#> [1] "만 이천삼백사십오"
+cjk_numerals(107000, style = "financial")
+#> [1] "壹拾万柒仟"
+cjk_parse_numerals(c("三千五百", "1.5万", "二〇二六", "만 이천"))
+#> [1]  3500 15000  2026 12000
+```
+
+## Korean particles and initials
+
+``` r
+
+cjk_josa(c("사과", "책", "서울", "3"), "을/를")
+#> [1] "사과를" "책을"   "서울을" "3을"
+cjk_choseong("대한민국")
+#> [1] "ㄷㅎㅁㄱ"
+```
+
+## Spacing, ruby and vertical text
+
+``` r
+
+cjk_squish("這個段落是那麼長，\n在一行寫不行。")
+#> [1] "這個段落是那麼長，在一行寫不行。"
+cjk_autospace("我用R和Python做数据分析")
+#> [1] "我用 R 和 Python 做数据分析"
+cjk_strip_ruby("青空文庫《あおぞらぶんこ》")
+#> [1] "青空文庫"
+cjk_strip_ruby("青空文庫《あおぞらぶんこ》", keep = "ruby")
+#> [1] "あおぞらぶんこ"
+cjk_extract("ジョン・スミスはコーヒーが好き", "katakana")
+#> [[1]]
+#> [1] "ジョン・スミス" "コーヒー"
+cjk_expand_iteration("時々")
+#> [1] "時時"
+cat(cjk_vertical("「東京、12月」"), "\n")
+#> ﹁
+#> 東
+#> 京
+#> ︑
+#> 12
+#> 月
+#> ﹂
 ```
 
 ## Width forms

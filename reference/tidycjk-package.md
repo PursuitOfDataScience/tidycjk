@@ -1,35 +1,29 @@
 # tidycjk: Tidy Tools for Chinese, Japanese and Korean Text
 
-A tidy toolkit for text that is written in Chinese, Japanese or Korean.
-Most text tooling in R assumes that words are separated by whitespace,
-which CJK writing does not use, so ordinary summaries of a text column
-either treat a sentence as one undifferentiated blob or split it into
-isolated characters. Word segmentation is a pluggable engine, with
-dictionary-based segmentation for Chinese and Japanese supplied through
-'ICU' and further engines registrable by the caller, because where a
-word ends is a fact about a language and not about Unicode. 'tidycjk'
-classifies characters by Unicode block, reports which script and which
-language a text is written in, measures how much of a text is CJK, and
-turns those measurements into tibbles that slot straight into a
-'tidyverse' workflow. It also measures display width in terminal
-columns, pads, truncates and wraps to a width rather than to a character
-count, and normalises fullwidth and halfwidth forms surgically –
-including composing halfwidth katakana voiced marks into single code
-points – while offering the Unicode normalisation forms separately for
-when a full 'NFKC' fold is what is wanted. Romanisation, conversion
-between simplified and traditional Han, conversion between the two kana
-syllabaries, and decomposition of Hangul syllables into jamo are
-provided on the same vectorised contract. Sentence segmentation,
-character n-grams, punctuation removal by Unicode category and
-locale-aware ordering cover the preprocessing that generic tooling gets
-wrong on CJK, where the sentence terminators are ideographic, a code
-point sort is not an alphabetical one, and the POSIX punctuation class
-is resolved by the C library rather than by Unicode. Language detection
-deliberately returns NA rather than guessing when a text is written in
-Han characters only, because Japanese written without kana cannot be
-distinguished from Chinese by script alone. Everything is derived from
-the Unicode specification; the package makes no network requests and
-needs no compiled code of its own.
+A tidy toolkit for text written in Chinese, Japanese or Korean. Most
+text tooling in R assumes that words are separated by spaces, which CJK
+writing does not use. 'tidycjk' segments words with a pluggable engine,
+with dictionary-based segmentation for Chinese and Japanese supplied
+through 'ICU'; classifies characters by Unicode block; reports which
+script and language a text is written in, and whether Chinese is written
+in simplified or traditional characters; and turns these measurements
+into tibbles. It measures display width in terminal columns, and pads,
+truncates, wraps and stacks text vertically by that width. It normalises
+width forms, Unicode forms and iteration marks, joins broken lines and
+spaces CJK from Latin by the rules of the W3C (World Wide Web
+Consortium) CSS (Cascading Style Sheets) Text modules, and strips the
+ruby annotations of the Aozora Bunko corpus. It romanises in the systems
+asked for by name: Hanyu Pinyin, Jyutping, Hepburn, Kunrei-shiki and the
+Revised Romanization of Korean with its sound changes. It writes
+Bopomofo; converts between simplified and traditional Han, old and new
+Japanese character forms, the two kana syllabaries, and Hanja and
+Hangul; spells and reads CJK numerals; and attaches Korean particles in
+the form the word takes. Radicals, stroke counts, readings, definitions
+and national character lists come from the Unicode Han Database, which
+is bundled. Language detection returns NA rather than guessing when a
+text is written in Han characters only, because Japanese written without
+kana cannot be told from Chinese by script alone. The package makes no
+network requests and has no compiled code of its own.
 
 ## Output and naming contract
 
@@ -39,24 +33,39 @@ stringr: detection
 ([`has_cjk()`](https://pursuitofdatascience.github.io/tidycjk/reference/has_cjk.md),
 [`cjk_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_script.md),
 [`cjk_detect_language()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_detect_language.md),
-[`cjk_ratio()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ratio.md)),
+[`cjk_ratio()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ratio.md),
+[`cjk_han_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_script.md)),
 layout
 ([`cjk_width()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_width.md),
 [`cjk_pad()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_pad.md),
 [`cjk_truncate()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_truncate.md),
-[`cjk_wrap()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_wrap.md)),
+[`cjk_wrap()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_wrap.md),
+[`cjk_vertical()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_vertical.md)),
 normalisation and cleaning
 ([`to_halfwidth()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_halfwidth.md),
 [`to_fullwidth()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_halfwidth.md),
 [`cjk_normalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_normalize.md),
-[`cjk_strip_punct()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_punct.md)),
+[`cjk_strip_punct()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_punct.md),
+[`cjk_squish()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_squish.md),
+[`cjk_autospace()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_autospace.md),
+[`cjk_strip_ruby()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_ruby.md),
+[`cjk_expand_iteration()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_expand_iteration.md)),
 transliteration
 ([`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md),
+[`cjk_zhuyin()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_zhuyin.md),
 [`cjk_simplify()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md),
 [`cjk_traditionalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md),
+[`to_shinjitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md),
+[`to_kyujitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md),
+[`to_hangul()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.md),
 [`to_hiragana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md),
 [`to_katakana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md),
-[`cjk_compose_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md))
+[`cjk_compose_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md),
+[`cjk_choseong()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_choseong.md),
+[`cjk_josa()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_josa.md)),
+numerals
+([`cjk_numerals()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_numerals.md),
+[`cjk_parse_numerals()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_parse_numerals.md))
 and ordering
 ([`cjk_sort()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sort.md),
 and
@@ -64,7 +73,8 @@ and
 which returns the indices instead).
 [`cjk_segment()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segment.md),
 [`cjk_sentences()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sentences.md),
-[`cjk_ngrams()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ngrams.md)
+[`cjk_ngrams()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ngrams.md),
+[`cjk_extract()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_extract.md)
 and
 [`cjk_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md)
 belong to the same layer but return a list, because the number of pieces
@@ -74,6 +84,11 @@ the column unquoted and returns a tibble:
 [`cjk_char_counts()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_char_counts.md)
 and
 [`cjk_tokens()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_tokens.md).
+[`cjk_han_info()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_info.md)
+and
+[`cjk_blocks()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_blocks.md)
+return reference tibbles: one row per character looked up, and one row
+per Unicode block.
 
 Every vector-layer function is vectorised, propagates `NA` element-wise
 (the ordering verbs keep it and sort it last), and returns a zero-length
@@ -118,10 +133,24 @@ method carries those too.
 tells you which of them you actually have, so the wide definition never
 hides the detail.
 
+## Character data
+
+[`cjk_han_info()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_info.md),
+[`cjk_han_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_script.md),
+[`to_shinjitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md),
+[`to_hangul()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.md),
+the Jyutping in
+[`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md)
+and the numeral tables read fields of the Unicode Han Database (Unihan),
+version 18.0.0, bundled with the package and copyright Unicode, Inc.
+under the Unicode License v3; see the file `COPYRIGHTS` installed with
+the package. The data was built from the published files by a script in
+the source repository, and none of it is hand-written.
+
 ## Related packages
 
-tidycjk bundles one word segmenter, one romaniser and one script
-converter, all of them ICU's. These go further, each in its own
+tidycjk bundles one word segmenter, ICU's, and romanises with ICU and
+with the systems it implements itself. These go further, each in its own
 direction:
 
 - Japanese morphological analysis:
@@ -141,7 +170,8 @@ direction:
   [`cjk_segmenters()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segmenters.md)
   shows how to register it as an engine.
 
-- Pinyin: [hanyupinyin](https://CRAN.R-project.org/package=hanyupinyin).
+- Pinyin with word-level readings:
+  [hanyupinyin](https://CRAN.R-project.org/package=hanyupinyin).
 
 - Regional vocabulary in simplified/traditional conversion, which ICU
   does not attempt: [OpenCC](https://github.com/BYVoid/OpenCC), outside
@@ -184,3 +214,8 @@ Useful links:
 ## Author
 
 **Maintainer**: Youzhi Yu <yuyouzhi666@icloud.com>
+
+Other contributors:
+
+- Unicode, Inc. (Unihan database and CJKRadicals.txt, see
+  inst/COPYRIGHTS) \[copyright holder\]

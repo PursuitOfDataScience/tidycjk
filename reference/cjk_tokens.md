@@ -53,15 +53,15 @@ Row order follows the input, and tokens within a row follow the text.
 
 ## Details
 
-Rows that produce no tokens – empty strings, and text with nothing an
-engine recognises – are dropped, as they are in tidytext. `NA` text
+Rows that produce no tokens (empty strings, and text with nothing an
+engine recognises) are dropped, as they are in tidytext. `NA` text
 yields one row with an `NA` token, so a missing document does not
 silently vanish from the output.
 
 The token column is called `token` and is added to `data`; an existing
 column of that name is replaced. Set `output` to put the tokens
 somewhere else when `data` already has a column worth keeping under that
-name – the same escape hatch tidytext's `unnest_tokens()` gives you. It
+name, the same escape hatch tidytext's `unnest_tokens()` gives you. It
 comes after `...` and so has to be named in full, which is what stops it
 competing with an engine argument for a prefix. As with
 [`cjk_segment()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segment.md),

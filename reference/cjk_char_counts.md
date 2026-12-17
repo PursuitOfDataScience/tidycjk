@@ -39,7 +39,7 @@ Only CJK characters appear; Latin letters, digits and whitespace are
 dropped. "CJK" means any block listed by
 [`cjk_blocks()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_blocks.md),
 so ideographic punctuation and fullwidth forms are included and are
-labelled as such in `script` – which makes this the quickest way to find
+labelled as such in `script`, which makes this the quickest way to find
 out that a column you thought was clean is full of fullwidth spaces.
 
 Rows are ordered by descending count, and ties are broken by first

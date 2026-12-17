@@ -17,13 +17,13 @@ cjk_pad(x, width, side = "right", pad = " ")
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - width:
@@ -44,7 +44,7 @@ cjk_pad(x, width, side = "right", pad = " ")
 ## Value
 
 A character vector the same length as the recycled inputs. Strings
-already at least `width` columns wide are returned unchanged –
+already at least `width` columns wide are returned unchanged:
 `cjk_pad()` never truncates. `NA` input, and an `NA` width, give `NA`.
 
 ## See also

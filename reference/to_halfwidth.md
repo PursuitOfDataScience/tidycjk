@@ -19,13 +19,13 @@ to_fullwidth(x)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - compose:
@@ -58,13 +58,13 @@ width and nothing else.
 - The ideographic space U+3000 and the ASCII space U+0020.
 
 - Halfwidth katakana U+FF61-U+FF9F, which always maps *to* the fullwidth
-  form – in both directions. This is the ordinary Japanese convention
+  form, in both directions. This is the ordinary Japanese convention
   (alphanumerics halfwidth, katakana fullwidth), and it is forced: the
   voiced syllables have no halfwidth form of their own, so fullwidth is
   the only representation that survives a round trip.
 
 That is the whole of it, and the rest of the Halfwidth and Fullwidth
-Forms block is left alone – which is worth naming, because those code
+Forms block is left alone, which is worth naming, because those code
 points sit immediately beside the ones above. The fullwidth currency and
 sign forms U+FFE0-U+FFE6 (cent, pound, not, macron, broken bar, yen,
 won) keep their width, so `to_halfwidth()` narrows the digits of a price
@@ -112,7 +112,7 @@ mark U+309B instead, and U+FF9F to U+309C.
 The difference is only visible with `compose = FALSE`, and the spacing
 mark is the safer of the two there: a combining mark left loose attaches
 itself to whatever character happens to precede it. ICU shows the hazard
-on its own transform – `"a"` followed by U+FF9E comes back as U+FF41
+on its own transform: `"a"` followed by U+FF9E comes back as U+FF41
 U+3099, a fullwidth `a` wearing a voiced sound mark. With
 `compose = TRUE`, the default, the question does not arise: the mark is
 folded into the syllable and no bare mark survives either way.

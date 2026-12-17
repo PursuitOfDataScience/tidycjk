@@ -2,12 +2,13 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  characters-and-numerals: characters-and-numerals.html
   articles/gallery: gallery.html
   segmentation: segmentation.html
   tidycjk: tidycjk.html
   transliteration: transliteration.html
   width-and-layout: width-and-layout.html
-last_built: 2026-10-05T17:38Z
+last_built: 2026-12-17T00:55Z
 urls:
   reference: https://pursuitofdatascience.github.io/tidycjk/reference
   article: https://pursuitofdatascience.github.io/tidycjk/articles

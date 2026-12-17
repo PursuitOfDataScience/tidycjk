@@ -17,19 +17,19 @@ cjk_script(x)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 ## Value
 
 A character vector the same length as `x`. Strings with no CJK
-characters – and `NA` strings, and `""` – give `NA`.
+characters, `NA` strings and `""` give `NA`.
 
 ## Details
 
@@ -37,8 +37,8 @@ Only CJK characters vote. Latin letters, digits and whitespace are
 ignored entirely, so a string of English with two ideographs in it is
 `"han"` rather than something averaged over the whole string.
 
-Ties are broken by first appearance in the string – not alphabetically
-and not by the session's collation – so the result never depends on the
+Ties are broken by first appearance in the string, not alphabetically
+and not by the session's collation, so the result never depends on the
 locale.
 
 ## See also

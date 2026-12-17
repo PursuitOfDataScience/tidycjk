@@ -17,13 +17,13 @@ cjk_detect_language(x, han_only = NA_character_)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - han_only:
@@ -58,13 +58,13 @@ The rules are applied in order:
 
 6.  No CJK writing system at all: `NA`.
 
-Rule 5 is the point of the function. Japanese written without kana – a
+Rule 5 is the point of the function. Japanese written without kana (a
 headline, a shop sign, a personal name, a compound such as U+6771 U+4EAC
-U+90FD (Tokyo Metropolis) – is not distinguishable from Chinese by
-script alone, because both are writing the same Han characters. Any
-package that answers `"chinese"` there is guessing, and it will be wrong
-on Japanese input in a way the caller cannot detect. `tidycjk` returns
-`NA` instead.
+U+90FD, Tokyo Metropolis) is not distinguishable from Chinese by script
+alone, because both are writing the same Han characters. Any package
+that answers `"chinese"` there is guessing, and it will be wrong on
+Japanese input in a way the caller cannot detect. `tidycjk` returns `NA`
+instead.
 
 If your corpus is known to be Chinese and you want the guess anyway, ask
 for it explicitly with `han_only = "chinese"`. Making it an argument

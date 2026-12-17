@@ -44,7 +44,7 @@ corpus of English with one ideograph per row scores high on the first
 and near zero on the second.
 
 `NA` entries never count as containing CJK, and they do count towards
-`n_docs` – so they are in the denominator of `prop_with_cjk` and dilute
+`n_docs`, so they are in the denominator of `prop_with_cjk` and dilute
 it: a column that is half missing cannot score above 0.5. `mean_ratio`
 is the one figure they are dropped from, along with empty strings,
 because neither has a ratio to contribute.

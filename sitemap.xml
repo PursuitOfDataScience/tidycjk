@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/404.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/LICENSE.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/articles/characters-and-numerals.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/articles/gallery.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/articles/index.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/articles/segmentation.html</loc></url>
@@ -10,13 +11,22 @@
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/authors.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/index.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/news/index.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_autospace.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_blocks.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_char_counts.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_choseong.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_detect_language.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_expand_iteration.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_extract.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_info.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_script.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_josa.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ngrams.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_normalize.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_numerals.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_pad.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_parse_numerals.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ratio.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_script.html</loc></url>
@@ -25,16 +35,22 @@
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sentences.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sort.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_squish.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_punct.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_ruby.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_summary.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_tokens.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_truncate.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_vertical.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_width.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_wrap.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/cjk_zhuyin.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/has_cjk.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/index.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/tidycjk-package.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/to_halfwidth.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.html</loc></url>
 <url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.html</loc></url>
+<url><loc>https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.html</loc></url>
 </urlset>
 

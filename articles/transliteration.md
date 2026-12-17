@@ -17,9 +17,12 @@ arithmetic directly. They should not be trusted equally.
 |----|----|----|----|
 | [`cjk_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md) / [`cjk_compose_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md) | yes, exactly | no | complete |
 | [`to_hiragana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md) / [`to_katakana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md) | within one syllabary | no | high |
+| [`to_shinjitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md) / [`to_kyujitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md) | old to new, yes | no | high, on Unihan’s 364 pairs |
 | [`cjk_simplify()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md) | no | yes | good |
 | [`cjk_traditionalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md) | no | yes | good on characters, blind to regional vocabulary |
-| [`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md) | no | no | a key for Chinese; wrong for Japanese kanji |
+| [`to_hangul()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.md) | no | the word start only | good, one reading per character |
+| [`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md) | no | within a word, for Korean | a key for Chinese; exact systems for kana and Hangul; wrong for Japanese kanji |
+| [`cjk_zhuyin()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_zhuyin.md) | no | no | as for pinyin |
 
 The rest of this vignette is why.
 
@@ -212,21 +215,120 @@ cjk_romanize("中文", ascii = TRUE)
 #> [1] "zhong wen"
 ```
 
-For Chinese this is pinyin, with tone marks unless you ask for ASCII.
+By default this is ICU’s `Any-Latin`, exactly as before 0.3.0: pinyin
+with tone marks for Chinese, ICU’s own spelling of kana, and the
+letter-for-letter variant of the Revised Romanization for Korean.
 `ascii = TRUE` gives a sortable, greppable key for a CJK column, which
-is often the real reason to romanise at all.
+is often the real reason to romanise at all. Since 0.3.0 each script can
+be sent to a system named in the standards instead.
+
+### Chinese: tones, Cantonese and surnames
 
 ``` r
 
-cjk_romanize(c("こんにちは", "안녕하세요"))
-#> [1] "kon'nichiha"    "annyeonghaseyo"
+cjk_romanize("中文", tone = "number")
+#> [1] "zhong1 wen2"
+cjk_romanize("中文", tone = "none")
+#> [1] "zhong wen"
+cjk_romanize("廣東話", chinese = "jyutping")
+#> [1] "gwong2 dung1 waa6"
+cjk_romanize("单", chinese = "pinyin_names")
+#> [1] "shàn"
 ```
 
-Three caveats, in increasing order of severity.
+`tone = "number"` writes the tone after each syllable, ICU’s
+`Latin-NumericPinyin`, and applies it to the romanised Han only, so
+Latin text in the same string keeps its accents. Jyutping is the first
+`kCantonese` reading of each character in the bundled Unihan data
+(Unicode Consortium 2026). `"pinyin_names"` uses ICU’s surname readings,
+so `单` is *Shan*, the surname, rather than *dan*, “single”.
 
-**Han readings are per character.** A character with several readings
-gets ICU’s preferred one regardless of the word it appears in, so common
-words come back wrong:
+### Japanese kana: Hepburn, Kunrei-shiki, Nihon-shiki
+
+``` r
+
+kana <- c("とうきょう", "しんぶん", "まっちゃ", "コーヒー", "ぢ", "を")
+data.frame(
+  kana,
+  icu = cjk_romanize(kana),
+  hepburn = cjk_romanize(kana, japanese = "hepburn"),
+  kunrei = cjk_romanize(kana, japanese = "kunrei"),
+  nihon = cjk_romanize(kana, japanese = "nihon")
+)
+#>         kana     icu hepburn kunrei  nihon
+#> 1 とうきょう toukyou   tōkyō  tôkyô  tôkyô
+#> 2   しんぶん shinbun shinbun sinbun sinbun
+#> 3   まっちゃ  matcha  matcha mattya mattya
+#> 4   コーヒー    kōhī    kōhī   kôhî   kôhî
+#> 5         ぢ     dji      ji     zi     di
+#> 6         を      wo       o      o     wo
+```
+
+Modified Hepburn is what passports, road signs and most English-language
+writing use: long vowels with a macron, `n'` before a vowel, a doubled
+consonant for the small *tsu* (`tch` before `ch`). Kunrei-shiki is the
+system of ISO 3602, with circumflexes; Nihon-shiki keeps the
+distinctions Kunrei-shiki dropped (*di*, *du*, *wo*). `ascii = TRUE`
+strips the macrons, which is how English writes *Tokyo*.
+
+What a spelling system cannot know is morphology. The particles `は` and
+`へ` are written *ha* and *he*, as they are spelled, and every `おう`
+gets a macron, right inside a word and wrong across a boundary:
+`おもう`, “to think”, is *omou*, not *omō*.
+
+### Korean: the Revised Romanization, as pronounced
+
+``` r
+
+ko <- c("종로", "신라", "독립문", "같이", "좋고", "북한")
+data.frame(ko, icu = cjk_romanize(ko), rr = cjk_romanize(ko, korean = "rr"))
+#>       ko       icu         rr
+#> 1   종로    jonglo     jongno
+#> 2   신라     sinla      silla
+#> 3 독립문 doglibmun dongnimmun
+#> 4   같이     gat-i      gachi
+#> 5   좋고     johgo       joko
+#> 6   북한    bughan     bukhan
+```
+
+The Revised Romanization of Korean, the system on every South Korean
+road sign, romanises what is said rather than what is spelled: chapter 3
+of the 2000 notice writes the sound changes of standard pronunciation
+into the Latin (Ministry of Culture and Tourism, Republic of Korea
+2000). `korean = "rr"` decomposes each word into jamo, applies those
+rules where one syllable meets the next (liaison, nasalisation,
+*l*-assimilation, palatalisation, aspiration) and only then picks the
+letters. It reproduces the 57 examples in the notice that can be decided
+from the characters. The ones it cannot are the rules that depend on the
+word’s structure: the *n* inserted in compounds (`학여울` is
+*Hangnyeoul*), exceptions to assimilation (`신문로` is *Sinmunno*),
+personal names, which take no sound changes between syllables, and
+verbs, which aspirate after *k*, *t* and *p* where nouns keep the *h*
+(`잡혀` is *japyeo*, but `북한` is *Bukhan*). Nouns are the system’s
+purpose, so nouns are what it follows.
+
+### Japanese kanji come back as Chinese
+
+This is the severe one. Han goes to the Chinese system whatever
+`japanese` says, because the Japanese systems are systems for kana:
+`日本語` romanises to `rì běn yǔ` rather than `nihongo`, and `私` to
+`sī` rather than `watashi`.
+
+``` r
+
+cjk_romanize("私は日本語を話します", japanese = "hepburn")
+#> [1] "sī ha rì běn yǔ o huà shimasu"
+```
+
+That is not an approximation of the Japanese reading; it is the Chinese
+one. The kana in the same string romanise correctly, which makes the
+output look plausible at a glance and is exactly what makes it
+dangerous. For Japanese, use a morphological analyser that carries
+readings: **gibasa** binds MeCab and returns them (Kudo et al. 2004;
+Kato 2025).
+
+A Han character with two readings also gets one, its commoner, whatever
+the word:
 
 ``` r
 
@@ -236,40 +338,56 @@ cjk_romanize(c("银行", "音乐"))   # bank, music: yín háng and yīn yuè
 
 That is fine for a sort key and wrong for pinyin you show a reader.
 
-**No boundary between scripts.** ICU spaces Han syllables but does not
-insert a break where the script changes:
+### Bopomofo
 
 ``` r
 
-cjk_romanize("漢字カナ")
-#> [1] "hàn zìkana"
+cjk_zhuyin(c("中文", "我的"))
+#> [1] "ㄓㄨㄥ ㄨㄣˊ" "ㄨㄛˇ ˙ㄉㄜ"
 ```
 
-Segment first with
-[`cjk_segment()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segment.md)
-if you need word boundaries in the output.
+[`cjk_zhuyin()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_zhuyin.md)
+writes the same readings in Zhuyin Fuhao, with the neutral tone dot
+before the syllable, where Taiwan’s Ministry of Education puts it.
 
-**Japanese kanji come back as Chinese.** This is the severe one. ICU
-routes every Han character through pinyin regardless of the surrounding
-language, so `日本語` romanises to `rì běn yǔ` rather than `nihongo`,
-and `私` to `sī` rather than `watashi`:
+## Old and new Japanese forms
 
 ``` r
 
-cjk_romanize("私は日本語を話します")
-#> [1] "sīha rì běn yǔwo huàshimasu"
+to_shinjitai("舊字體")
+#> [1] "旧字体"
+to_kyujitai("旧字体")
+#> [1] "舊字體"
+c(japanese = to_shinjitai("廣"), chinese = cjk_simplify("廣"))
+#> japanese  chinese 
+#>     "広"     "广"
 ```
 
-That is not an approximation of the Japanese reading; it is the Chinese
-one. The kana in the same string romanise correctly, which makes the
-output look plausible at a glance and is exactly what makes it
-dangerous. Note too that the particle `は` gives `ha`, which is how it
-is written rather than how it is said.
+Japan simplified several hundred kanji after the war, separately from
+mainland China and often differently. The pairs come from the new Unihan
+fields `kJapaneseNewVariant` and `kJapaneseOldVariant`. They are
+one-to-one but for `弁`, which replaced three old characters with
+different meanings, so
+[`to_kyujitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md)
+leaves it alone.
 
-For Japanese, use a morphological analyser that carries readings:
-**gibasa** binds MeCab and returns them (Kudo et al. 2004; Kato 2025).
-[`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md)
-is for Chinese, for kana, and for producing an ASCII sort key.
+## Hanja as Hangul
+
+``` r
+
+to_hangul(c("大韓民國", "勞動", "比率", "不動産"))
+#> [1] "대한민국" "노동"     "비율"     "부동산"
+to_hangul("李", initial_law = FALSE)
+#> [1] "리"
+```
+
+[`to_hangul()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.md)
+reads each Hanja with its Korean reading from Unihan and applies the
+Hangul Orthography’s rules for Sino-Korean syllables: the initial sound
+law at the start of a word (`勞` is *ro* in its own right and *no* to
+begin a word), *ryul* after a vowel written *yul*, and `不` before *d*
+and *j* read *bu*. `initial_law = FALSE` keeps the readings in their own
+right, as North Korean orthography does.
 
 ## Width forms are a separate concern
 
@@ -391,8 +509,15 @@ Language Processing (EMNLP)*, 230–37.
 Kuo, Carbo. 2024. *OpenCC: Open Chinese Convert*.
 <https://github.com/BYVoid/OpenCC>.
 
+Ministry of Culture and Tourism, Republic of Korea. 2000. *The
+Romanization of Korean*.
+
 Unicode Consortium. 2024. *International Components for Unicode*.
 <https://icu.unicode.org/>.
+
+Unicode Consortium. 2026. *Unicode Standard Annex \#38: Unicode Han
+Database (Unihan)*. Unicode Consortium.
+<https://www.unicode.org/reports/tr38/>.
 
 Whistler, Ken. 2026. *Unicode Standard Annex \#15: Unicode Normalization
 Forms*. Unicode Standard Annex No. 15. The Unicode Consortium.

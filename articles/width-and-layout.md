@@ -1,4 +1,4 @@
-# Width, padding, truncation and wrapping
+# Width, layout and spacing
 
 ``` r
 
@@ -198,6 +198,72 @@ cat(cjk_wrap(x, 14, exdent = 2))
 #>   看我
 ```
 
+## Vertical text
+
+Chinese and Japanese are also written top to bottom, and a plot axis or
+an annotation is often the place it is wanted.
+[`cjk_vertical()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_vertical.md)
+stacks a string one character per line and swaps the punctuation that
+turns sideways in vertical writing for the vertical presentation forms
+Unicode encodes:
+
+``` r
+
+cat(cjk_vertical("「東京、12月」"), "\n")
+#> ﹁
+#> 東
+#> 京
+#> ︑
+#> 12
+#> 月
+#> ﹂
+```
+
+The pairs come from the forms’ own compatibility decompositions, so
+every mark Unicode has a vertical form for is covered. Characters are
+grapheme clusters, so a variation selector stays with its ideograph, and
+a run of up to `combine` ASCII letters and digits stays on one line
+(*tate-chu-yoko*), the convention for a two-digit number. In
+**ggplot2**, pass the result as a label rather than rotating it:
+`labs(y = cjk_vertical("人口"))`.
+
+## Joining lines and spacing scripts
+
+Text that was hard-wrapped, by a PDF extractor, an e-mail client or a
+person, has to be joined before it is counted. Joining English lines
+needs a space; joining Chinese or Japanese lines must not leave one, or
+every line break becomes a false word boundary.
+[`cjk_squish()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_squish.md)
+follows the W3C’s segment break rules (Etemad et al. 2020): whitespace
+containing a line break is removed between two CJK characters, and
+collapses to one space anywhere else. Korean keeps its spaces, because
+Korean writes spaces between words.
+
+``` r
+
+x <- "這個段落是那麼長，\n在一行寫不行。最好\n用三行寫。"
+cjk_squish(x)
+#> [1] "這個段落是那麼長，在一行寫不行。最好用三行寫。"
+cjk_squish("broken\n line")
+#> [1] "broken line"
+```
+
+The opposite problem is a missing space between an ideograph and a Latin
+word or a number, which reads cramped and segments badly.
+[`cjk_autospace()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_autospace.md)
+inserts one, following the inter-script spacing classes of CSS Text
+Level 4 (Etemad et al. 2024):
+
+``` r
+
+cjk_autospace("我用R和Python做数据分析，准确率为95%")
+#> [1] "我用 R 和 Python 做数据分析，准确率为 95%"
+```
+
+A space goes in only where the two are directly adjacent, so running it
+twice changes nothing, and fullwidth punctuation, which carries its own
+space, is never spaced.
+
 ## The shared contract
 
 All three layout verbs behave identically at the edges, which is what
@@ -253,6 +319,14 @@ cjk_width(c("α", "→", "±"))
 ```
 
 ## References
+
+Etemad, Elika J., Koji Ishii, and Florian Deakin. 2020. *CSS Text Module
+Level 3*. W3C Working Draft. World Wide Web Consortium.
+<https://www.w3.org/TR/2020/WD-css-text-3-20200429/>.
+
+Etemad, Elika J., Koji Ishii, and Florian Deakin. 2024. *CSS Text Module
+Level 4*. W3C Working Draft. World Wide Web Consortium.
+<https://www.w3.org/TR/css-text-4/>.
 
 Unicode Consortium. 2026a. *Unicode Standard Annex \#11: East Asian
 Width*. Unicode Consortium. <https://www.unicode.org/reports/tr11/>.

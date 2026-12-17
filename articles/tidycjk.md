@@ -27,19 +27,21 @@ rules:
 
 | Task | Function(s) |
 |----|----|
-| Detect | [`has_cjk()`](https://pursuitofdatascience.github.io/tidycjk/reference/has_cjk.md), [`cjk_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_script.md), [`cjk_detect_language()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_detect_language.md), [`cjk_ratio()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ratio.md) |
+| Detect | [`has_cjk()`](https://pursuitofdatascience.github.io/tidycjk/reference/has_cjk.md), [`cjk_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_script.md), [`cjk_detect_language()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_detect_language.md), [`cjk_ratio()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ratio.md), [`cjk_han_script()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_script.md) |
 | Summarise a column | [`cjk_summary()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_summary.md), [`cjk_char_counts()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_char_counts.md) |
 | Segment | [`cjk_segment()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segment.md), [`cjk_tokens()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_tokens.md), [`cjk_segmenters()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segmenters.md), [`register_cjk_segmenter()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_segmenters.md) |
-| Sentences, n-grams, cleaning | [`cjk_sentences()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sentences.md), [`cjk_ngrams()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ngrams.md), [`cjk_strip_punct()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_punct.md) |
+| Sentences, n-grams, extraction | [`cjk_sentences()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sentences.md), [`cjk_ngrams()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_ngrams.md), [`cjk_extract()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_extract.md) |
+| Clean and space | [`cjk_strip_punct()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_punct.md), [`cjk_squish()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_squish.md), [`cjk_autospace()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_autospace.md), [`cjk_strip_ruby()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_strip_ruby.md), [`cjk_expand_iteration()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_expand_iteration.md) |
 | Order | [`cjk_sort()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sort.md), [`cjk_order()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_sort.md) |
 | Measure width | [`cjk_width()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_width.md) |
-| Lay out | [`cjk_pad()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_pad.md), [`cjk_truncate()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_truncate.md), [`cjk_wrap()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_wrap.md) |
+| Lay out | [`cjk_pad()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_pad.md), [`cjk_truncate()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_truncate.md), [`cjk_wrap()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_wrap.md), [`cjk_vertical()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_vertical.md) |
 | Normalise | [`to_halfwidth()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_halfwidth.md), [`to_fullwidth()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_halfwidth.md) (width), [`cjk_normalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_normalize.md) (Unicode forms) |
-| Romanise | [`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md) |
-| Convert Han | [`cjk_simplify()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md), [`cjk_traditionalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md) |
+| Romanise | [`cjk_romanize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_romanize.md) (pinyin, Jyutping, Hepburn, Kunrei-shiki, Nihon-shiki, Revised Romanization), [`cjk_zhuyin()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_zhuyin.md) |
+| Convert Han | [`cjk_simplify()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md), [`cjk_traditionalize()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_simplify.md), [`to_shinjitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md), [`to_kyujitai()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_shinjitai.md), [`to_hangul()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hangul.md) |
 | Convert kana | [`to_hiragana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md), [`to_katakana()`](https://pursuitofdatascience.github.io/tidycjk/reference/to_hiragana.md) |
-| Hangul jamo | [`cjk_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md), [`cjk_compose_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md) |
-| Reference data | [`cjk_blocks()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_blocks.md) |
+| Hangul | [`cjk_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md), [`cjk_compose_jamo()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_jamo.md), [`cjk_choseong()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_choseong.md), [`cjk_josa()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_josa.md) |
+| Numerals | [`cjk_numerals()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_numerals.md), [`cjk_parse_numerals()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_parse_numerals.md) |
+| Character data | [`cjk_han_info()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_han_info.md), [`cjk_blocks()`](https://pursuitofdatascience.github.io/tidycjk/reference/cjk_blocks.md) |
 
 ``` r
 
@@ -380,9 +382,44 @@ cjk_jamo("한")
 Each has limits worth knowing before you trust it. Romanisation reads
 each Han character on its own, so a word like `银行` (“bank”) gets the
 wrong reading; simplified/traditional conversion resolves characters
-from context but does not substitute regional vocabulary.
+from context but does not substitute regional vocabulary. Named systems
+are there when ICU’s defaults are not what a reader expects: Hepburn for
+kana, the pronounced Revised Romanization for Hangul, Jyutping for
+Cantonese.
+
+``` r
+
+cjk_romanize("とうきょう", japanese = "hepburn")
+#> [1] "tōkyō"
+cjk_romanize("종로", korean = "rr")
+#> [1] "jongno"
+```
+
 [`vignette("transliteration", package = "tidycjk")`](https://pursuitofdatascience.github.io/tidycjk/articles/transliteration.md)
 covers each.
+
+## Characters and numerals
+
+The Unicode Han Database is bundled, so each Han character can be looked
+up for its radical, strokes, readings and the national lists that
+include it, and numerals can be written and read in all three languages:
+
+``` r
+
+cjk_han_info("學")[, c("char", "radical_char", "total_strokes", "mandarin",
+                      "korean", "japanese_new")]
+#> # A tibble: 1 × 6
+#>   char  radical_char total_strokes mandarin korean japanese_new
+#>   <chr> <chr>                <int> <chr>    <chr>  <chr>       
+#> 1 學    子                      16 xué      학     学
+cjk_numerals(12345, "ja")
+#> [1] "一万二千三百四十五"
+cjk_parse_numerals("三千五百")
+#> [1] 3500
+```
+
+[`vignette("characters-and-numerals", package = "tidycjk")`](https://pursuitofdatascience.github.io/tidycjk/articles/characters-and-numerals.md)
+covers these, along with Korean particles.
 
 ## What tidycjk is built on
 
@@ -408,8 +445,9 @@ nrow(cjk_blocks())
 #> [1] 35
 ```
 
-Nothing here makes a network request, and the package needs no compiled
-code of its own.
+The character data comes from the Unicode Han Database, version 18.0.0,
+bundled with the package. Nothing here makes a network request, and the
+package needs no compiled code of its own.
 
 ## References
 

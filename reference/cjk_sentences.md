@@ -1,9 +1,9 @@
 # Split text into sentences
 
 Splits each string into sentences using ICU's sentence break iterator,
-which knows the CJK terminators – the ideographic full stop U+3002, the
-fullwidth exclamation mark U+FF01 and the fullwidth question mark U+FF1F
-– as well as the ASCII ones.
+which knows the CJK terminators (the ideographic full stop U+3002, the
+fullwidth exclamation mark U+FF01 and the fullwidth question mark
+U+FF1F) as well as the ASCII ones.
 
 ## Usage
 
@@ -18,19 +18,19 @@ cjk_sentences(x, locale = NULL)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - locale:
 
   ICU locale for the break iterator, e.g. `"ja"`. `NULL`, the default,
-  uses the session default. See Details – it does not change where CJK
+  uses the session default. See Details: it does not change where CJK
   sentences break.
 
 ## Value

@@ -20,13 +20,13 @@ cjk_wrap(x, width, indent = 0L, exdent = 0L, locale = NULL)
   A character vector. Anything else is coerced with
   [`as.character()`](https://rdrr.io/r/base/character.html). That
   coercion is R's, not this package's, so a numeric vector is measured
-  as R chooses to write it – which moves with `options(scipen)` and
+  as R chooses to write it, which moves with `options(scipen)` and
   `options(OutDec)`, and can therefore differ between sessions. Convert
   deliberately if you mean to measure numbers; these verbs are for text.
-  A list is *not* coerced –
+  A list is *not* coerced:
   [`as.character()`](https://rdrr.io/r/base/character.html) deparses one
   rather than coercing it, so the text measured would be the R code that
-  builds the list – so a list, a data frame or a function is an error
+  builds the list. So a list, a data frame or a function is an error
   naming what to do instead.
 
 - width:
@@ -44,8 +44,8 @@ cjk_wrap(x, width, indent = 0L, exdent = 0L, locale = NULL)
 - locale:
 
   ICU locale selecting the line-breaking style, e.g. `"ja"` or
-  `"ja@lb=strict"`. `NULL`, the default, uses the session default –
-  which means the result depends on where it is run; see Details.
+  `"ja@lb=strict"`. `NULL`, the default, uses the session default, which
+  means the result depends on where it is run; see Details.
 
 ## Value
 
@@ -62,13 +62,13 @@ error.
 The break positions come from ICU's implementation of Unicode Annex
 \#14, the line breaking algorithm, which is what makes this more than
 [`strwrap()`](https://rdrr.io/r/base/strwrap.html) with a different
-counter. CJK text is mostly breakable *between* characters – there are
-no spaces to break at – but not everywhere: a closing bracket may not
+counter. CJK text is mostly breakable *between* characters, there being
+no spaces to break at, but not everywhere: a closing bracket may not
 begin a line, an opening bracket may not end one, and the ideographic
 full stop U+3002 may not start one either. Splitting every `width`
 columns would put breaks in all three places. Latin runs inside the same
 string still break on spaces. A fourth rule, about small kana, holds
-only in some locales – see below.
+only in some locales; see below.
 
 Lines are returned joined by `\n`, so the result is the same length as
 `x` and can go straight to [`cat()`](https://rdrr.io/r/base/cat.html).
@@ -83,11 +83,11 @@ an `indent` or `exdent` that leaves no room for the text after it.
 
 ## The break style depends on the locale
 
-Annex \#14 defines three line-breaking styles – strict, normal and loose
-– and which one applies is tailored per locale. The difference that
-shows up in CJK text is small kana: under `"en"` a small kana may not
-begin a line, and under `"ja"`, which uses the looser style, it may. So
-the same call wraps Japanese differently depending on the session
+Annex \#14 defines three line-breaking styles (strict, normal and
+loose), and which one applies is tailored per locale. The difference
+that shows up in CJK text is small kana: under `"en"` a small kana may
+not begin a line, and under `"ja"`, which uses the looser style, it may.
+So the same call wraps Japanese differently depending on the session
 locale, which is why `locale` is an argument here rather than left
 implicit. Name it when the output has to be reproducible, and
 `"ja@lb=strict"` if you want the strict style for Japanese.
@@ -112,7 +112,7 @@ A U+FEFF *elsewhere* in the string may not, because re-flowing can put
 it at the start of a segment, where stringi reads it as a byte-order
 mark again and removes it. Unicode deprecated U+FEFF for any use other
 than marking the start of a stream, so this only bites text that is
-already using it against the standard's advice – but it is a content
+already using it against the standard's advice, but it is a content
 change, and this page would rather say so than have you find it.
 
 Three behaviours differ from
